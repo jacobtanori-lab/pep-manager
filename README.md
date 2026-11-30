@@ -67,6 +67,26 @@ carriles: es la razón de que ADB y EBRD se lean vía OpenSanctions y no de su b
 El orden de descarga al actualizar es: espejo comprimido → espejo plano → fuente
 original → y si todo falla, subida manual del archivo.
 
+#### Paquetes: muchas fuentes chicas en una sola lista
+
+Desde el 30-nov-2026 hay además **3 paquetes** (33 listas en total). Un paquete es una
+sola lista de `CAT_Listas` —una tarjeta, una tabla, un espejo `data/PAQ_<X>.json.gz`—
+que junta muchas fuentes chicas de otros países de la misma categoría, cada una leída
+de su **fuente original** (nunca de la descarga de OpenSanctions):
+
+| Paquete | Qué junta | Piloto |
+|---|---|---|
+| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Senado de Brasil, Comunes del Reino Unido, Senado de Francia (1,661) |
+| `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania (1,218) |
+| `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas (514) |
+
+**Agregar una fuente no requiere código**: es una entrada en `paquetes.json` que dice
+dónde está el dato y cómo se lee cada campo. El mini-lenguaje está documentado al
+inicio de `tools/paquetes/motor.js`; para probar una entrada antes de publicarla está
+`tools/paquetes/probar.html`. Al hacer push de `paquetes.json`, el Action arma el
+paquete solo. Si una fuente falla, o de pronto trae menos de la mitad que antes, se
+conservan sus registros previos y la falla queda en la vigilancia de frescura.
+
 **Los nombres de tabla y de columna deben coincidir exactamente** con lo que espera
 el código (aunque no importan mayúsculas/acentos en las columnas de este módulo,
 sí importa el nombre exacto de la Tabla de Excel: `CAT_Listas`, `tbl_OFAC_SDN`, etc.
