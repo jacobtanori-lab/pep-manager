@@ -31,8 +31,19 @@ concurrency:
 # mientras todo va bien y no se generan commits diarios espurios, que es lo
 # mismo que busca el `gzip -n`. La recencia de los datos ya la da el historial
 # de git de cada data/<id>.<fmt>.gz.
+# MAX_DIAS_CAPTURA: lo mismo pero para los espejos MANUALES, los que el Action
+# no puede bajar (WAF) y que se arman raspando el sitio desde un navegador.
+# Ahi no sirve mirar fallas de descarga, porque nunca se intenta ninguna: se
+# mira el campo `captured` que el propio archivo trae. Sin esto se congelan sin
+# que nada avise, que es justo lo que paso con las 7 listas de ago-2026 (se
+# descubrieron el 30-nov-2026, con 100 dias encima y dos bajas de la NCA
+# sirviendo como falsos positivos en el screening).
+# 30 dias para TODAS: un mes es lo que el usuario acepta de atraso en una lista
+# de screening. Se puede subir o bajar por lista con `max_dias_captura` en
+# sanctions-sources.json, pero hoy ninguna lo usa: las 7 van al mismo tope.
 env:
   MAX_DIAS_SIN_EXITO: "7"
+  MAX_DIAS_CAPTURA: "30"
   UA_POR_DEFECTO: "pep-manager-mirror/1.0"
   ESTADO: "data/_mirror_fallas.json"
 
@@ -486,8 +497,37 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           for id in $ids; do
+            # Espejos MANUALES: el Action no los baja, asi que no hay falla de
+            # descarga que mirar. La recencia la da el campo `captured` del
+            # propio archivo, que escribe quien lo arma.
             if [ "$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .manual // false' sanctions-sources.json)" = "true" ]; then
-              echo "| $id | manual (no lo baja el Action) |" >> "$GITHUB_STEP_SUMMARY"
+              archivo=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .file // empty' sanctions-sources.json)
+              tope=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .max_dias_captura // empty' sanctions-sources.json)
+              [ -n "$tope" ] || tope="$MAX_DIAS_CAPTURA"
+
+              cap=""
+              if [ -n "$archivo" ] && [ -f "data/$archivo.gz" ]; then
+                cap=$(gzip -dc "data/$archivo.gz" 2>/dev/null | jq -r '.captured // empty' 2>/dev/null || true)
+              fi
+              # date -u -d valida la fecha: si viene con basura, capts queda vacio.
+              capts=""
+              [ -n "$cap" ] && capts=$(date -u -d "$cap" +%s 2>/dev/null || true)
+
+              if [ -z "$capts" ]; then
+                echo "| $id | manual, **sin fecha de captura legible** |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$id es espejo MANUAL y no se pudo leer su fecha de captura (data/$archivo.gz, campo captured = '$cap'). Sin ese campo nadie se enterara de que se congelo."
+                duros=$((duros + 1))
+                continue
+              fi
+
+              dias=$(( (AHORA - capts) / 86400 ))
+              if [ "$dias" -ge "$tope" ]; then
+                echo "| $id | **CAPTURA DE HACE $dias d** ($cap) - refrescar A MANO |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$id lleva $dias dias desde su ultima captura ($cap; tolerancia $tope d). Es espejo MANUAL: no se arregla reintentando, hay que volver a raspar el sitio desde un navegador."
+                duros=$((duros + 1))
+              else
+                echo "| $id | manual, capturado hace $dias d ($cap) |" >> "$GITHUB_STEP_SUMMARY"
+              fi
               continue
             fi
             desde=$(jq -r --arg id "$id" '.[$id].fallando_desde_ts // empty' "$ESTADO")
@@ -509,8 +549,10 @@ jobs:
           done
 
           if [ "$duros" -gt 0 ]; then
-            echo "$duros fuente(s) rebasaron $MAX_DIAS_SIN_EXITO dias sin actualizarse."
+            echo "$duros fuente(s) rebasaron su tolerancia: $MAX_DIAS_SIN_EXITO dias sin"
+            echo "descarga buena, o $MAX_DIAS_CAPTURA dias desde la captura en los espejos manuales."
             echo "El espejo sigue sirviendo la copia vieja, pero la fuente necesita atencion."
             exit 1
           fi
-          echo "Todas las fuentes dentro de la tolerancia de $MAX_DIAS_SIN_EXITO dias."
+          echo "Todo dentro de tolerancia: $MAX_DIAS_SIN_EXITO dias sin exito en las automaticas,"
+          echo "$MAX_DIAS_CAPTURA dias desde la captura en las manuales."

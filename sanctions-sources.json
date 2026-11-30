@@ -59,5 +59,54 @@
     "file": "SFP.csv",
     "url": "https://www.datos.gob.mx/datastore/dump/d5da6695-1a3b-4a86-93e2-4297e9463370?fields=expediente,fecha_resolucion,apellido_paterno,apellido_materno,nombre,autoridad,dependencia,sancion_impuesta,causa,inicio,fin,ley",
     "nota": "Se sirve desde el datastore CKAN de datos.gob.mx, NO desde repodatos.atdt.gob.mx: ese host devuelve 403 a curl, a PowerShell y al runner de GitHub (verificado el 19-nov-2026: curl (22) 403) aunque si entrega el archivo a un navegador normal. El dump de CKAN es el MISMO dato (435 filas, cero registros distintos al archivo oficial de agosto-2026) y si baja con el UA del mirror. El parametro fields quita la columna _id que CKAN antepone, dejando el CSV identico byte a byte al oficial salvo el BOM, que el espejo tampoco traia. resource_id del dataset servidores_publicos_sancionados_vigentes. Ojo al verificar frescura: SABG rota el nombre del archivo en repodatos (servidores_sancionados_marzo.csv -> datos_abiertos_rsps_agosto.csv) y el datastore podria quedarse atras si recargan el archivo sin recargar CKAN; contrastar de vez en cuando contra https://www.datos.gob.mx/dataset/servidores_publicos_sancionados_vigentes"
+  },
+  {
+    "lista_id": "USMARSHALS",
+    "file": "USMARSHALS.json",
+    "url": "https://www.usmarshals.gov/what-we-do/fugitive-apprehension/profiled-fugitives",
+    "manual": true,
+    "nota": "Espejo MANUAL: usmarshals.gov tiene WAF y no entrega nada a curl ni al runner; se arma raspando el listado (24 paginas de 9) y cada ficha desde el panel del navegador. Dos trampas: el listado mezcla DOS formas de enlace (/what-we-do/fugitive/local/<slug> y /what-we-do/fugitive-apprehension/profiled-fugitives/<slug>, y cazar solo una deja fuera 93 de 213), y la fecha de la orden viene con TRES rotulos segun la ficha (Wanted Since, Date of Warrant, Warrant/Case Issued). El campo fisico va Sexo; Estatura; Peso; Cabello; Ojos; Raza; Tono de piel, y el resumen se corta en 90 caracteres."
+  },
+  {
+    "lista_id": "USSS",
+    "file": "USSS.json",
+    "url": "https://www.secretservice.gov/investigations/mostwanted",
+    "manual": true,
+    "nota": "Espejo MANUAL: secretservice.gov esta detras de WAF de Akamai. Los datos van como <strong>ETIQUETA:</strong> valor dentro del cuerpo; ojo con la ficha de Ieremenko, que escribe 'U. S.' con espacio y rompe la busqueda de la etiqueta de la oficina si no se normaliza. Resumen cortado en 220 caracteres."
+  },
+  {
+    "lista_id": "ICE",
+    "file": "ICE.json",
+    "url": "https://www.ice.gov/most-wanted",
+    "manual": true,
+    "nota": "Espejo MANUAL: ice.gov tiene WAF. El listado son 3 paginas (?page=0..2) y una de las tarjetas es la pagina 'captured', que no es una ficha y hay que descartar. Los campos salen de las clases Drupal field--name-field-*; la nacionalidad es el ultimo segmento del lugar de nacimiento, el fisico se arma H:/P:/ojos:/cab:/piel: y el resumen se corta en 600 caracteres. Hay fichas con un <style> dentro del cuerpo: si no se quita, el CSS termina pegado al resumen."
+  },
+  {
+    "lista_id": "NCA",
+    "file": "NCA.json",
+    "url": "https://www.nationalcrimeagency.gov.uk/most-wanted-search?searchword=&searchphrase=all&limit=0&areas[0]=mostwanted",
+    "manual": true,
+    "nota": "Esta si la entrega el sitio a curl (sin WAF), pero el espejo se arma a mano porque sale de raspar el listado, no de un archivo publicado: nombre, motivo, foto y ficha por tarjeta. Con limit=0 vienen todas en una sola pagina. Open Government Licence v3.0. Ojo: los corchetes de areas[0] hay que pasarlos con curl -g o codificados."
+  },
+  {
+    "lista_id": "US_FTO",
+    "file": "US_FTO.json",
+    "url": "https://www.state.gov/foreign-terrorist-organizations/",
+    "manual": true,
+    "nota": "Sale de la tabla 'Designated Foreign Terrorist Organizations' (Fecha | Nombre). Es la lista que mas se mueve de las siete: entre ago y nov-2026 hubo dos designaciones nuevas. El nombre arrastra el historial de designacion despues de una raya larga y hay que cortarlo ahi; el alias va tras ', aka'. state.gov manda apostrofos y rayas como entidades NUMERICAS (&#8217;, &#8212;): si no se decodifican, ningun nombre vuelve a empatar con el de la corrida previa."
+  },
+  {
+    "lista_id": "UK_PROSCRIBED",
+    "file": "UK_PROSCRIBED.json",
+    "url": "https://www.gov.uk/government/publications/proscribed-terror-groups-or-organisations--2/proscribed-terrorist-groups-or-organisations-accessible-version",
+    "manual": true,
+    "nota": "Espejo MANUAL: gov.uk sirve el cuerpo dentro de un JSON incrustado y PARTIDO EN 17 TROZOS, asi que hay que juntarlos todos (tomar solo el mas largo pierde 14 organizaciones). Un <h3> por organizacion, con el rotulo en tres formas ('Nombre: Proscribed Marzo 2001', 'Nombre - Proscription extended ...', 'Nombre -proscribed ...'): se corta en la palabra proscri y se toma el primer Mes Año. La pagina trae ademas un FAQ con <h3> que hay que descartar exigiendo fecha. Las 14 de Irlanda del Norte van en un <ul> de puros nombres, sin encabezado, despues del ultimo <h3>."
+  },
+  {
+    "lista_id": "CA_TERROR",
+    "file": "CA_TERROR.json",
+    "url": "https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml",
+    "manual": true,
+    "nota": "Es XML Atom OFICIAL y si se baja con curl, pero el espejo se arma a mano porque hay que mapear <entry> a los campos del adaptador: title->nombre, summary->alias (vale 'N/A' cuando no hay), published->fecha de listado y content->descripcion, que se CORTA EN 200 caracteres como hacia el espejo anterior (el feed trae resumenes de hasta 2,300 y acabarian en la columna notas de Excel). Mejor que raspar el HTML de crrnt-lstd-ntts-en.aspx, que no trae la fecha por entidad y perdia a ETA."
   }
 ]
