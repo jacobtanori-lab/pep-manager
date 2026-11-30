@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "0 9 * * *"
   workflow_dispatch: {}
+  # Agregar o corregir una fuente de paquetes.json la arma en el acto, sin
+  # esperar al cron. No hace bucle: el commit del propio bot solo toca data/
+  # (fuera de estos paths) y ademas los push con GITHUB_TOKEN no disparan
+  # workflows.
+  push:
+    branches: [main]
+    paths:
+      - "paquetes.json"
+      - "tools/paquetes/**"
 
 permissions:
   contents: write
@@ -411,6 +420,23 @@ jobs:
           marcar_ok DFAT
           rm -rf "$TMP"
 
+      # Paquetes: muchas fuentes chicas de otras jurisdicciones agrupadas por
+      # categoria (PEPs, sanciones, inhabilitados), declaradas en
+      # paquetes.json y leidas de su fuente ORIGINAL. La logica vive en
+      # tools/paquetes/motor.js, el mismo archivo que se prueba en el
+      # navegador con tools/paquetes/probar.html. armar.js anota sus fallas
+      # en $ESTADO con la llave PAQ:<id> y nunca tumba el job.
+      - name: Node para los paquetes
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Paquetes (paquetes.json) -> data/PAQ_*.json.gz
+        run: |
+          set -uo pipefail
+          node tools/paquetes/armar.js paquetes.json data "$ESTADO" \
+            || echo "::warning::armar.js termino con codigo distinto de 0"
+
       - name: Commit y push si hubo cambios
         run: |
           git config user.name "sanctions-mirror-bot"
@@ -434,7 +460,9 @@ jobs:
 
           # Las que se ensamblan en su propio paso no estan en el JSON de
           # fuentes, asi que se agregan a mano para que tambien se vigilen.
+          # Y las fuentes de los paquetes, con la llave PAQ:<id> que usa armar.js.
           ids="$(jq -r '.[].lista_id' sanctions-sources.json) FBI CIA_WL DFAT"
+          ids="$ids $(jq -r '.fuentes[] | select(.desactivada != true) | "PAQ:" + .id' paquetes.json)"
           duros=0
           {
             echo "### Frescura del espejo"

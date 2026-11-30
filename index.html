@@ -1020,6 +1020,14 @@
       // (CIBanco, Intercam y sus filiales, Vector Casa de Bolsa y 10
       // casinos con domicilio). Mismo adaptador, no requiere código nuevo.
       FINCEN_311: parseOpenSanctionsSimple,
+      // PAQUETES: una lista que junta muchas fuentes chicas de la misma
+      // categoria, leidas de su fuente ORIGINAL y declaradas en paquetes.json.
+      // El GitHub Action las arma en data/PAQ_<X>.json.gz con el esquema de 13
+      // columnas ya resuelto, asi que el adaptador es el mismo para todos.
+      // Agregar una fuente NO toca este archivo. Ver parsePaquete.
+      PAQ_PEP_INT: parsePaquete,           // PEPs internacionales: parlamentos y gobiernos
+      PAQ_SANC_INT: parsePaquete,          // Sanciones de otras jurisdicciones
+      PAQ_INHAB_INT: parsePaquete,         // Inhabilitados: contratacion publica y sector financiero
     };
 
     // SINGLE SOURCE OF TRUTH: orden lógico de columnas de tbl_Personas.
@@ -6667,6 +6675,41 @@
       return registros;
     }
 
+
+    // ---- Adaptador: paquetes de fuentes (PAQ_PEP_INT, PAQ_SANC_INT, PAQ_INHAB_INT) ----
+    // Cada paquete junta MUCHAS fuentes chicas de otras jurisdicciones (un
+    // parlamento, una lista nacional de sanciones, un registro de
+    // inhabilitados...) en una sola lista de CAT_Listas, con una sola tabla y
+    // una sola descarga por busqueda. Existe porque "una fuente = un
+    // adaptador + una tabla" no escala a las decenas de fuentes que valen la
+    // pena del catalogo de OpenSanctions.
+    //
+    // Las fuentes se declaran en paquetes.json, apuntando siempre al dato
+    // ORIGINAL del publicador (nunca a la descarga de OpenSanctions, que es
+    // CC-BY-NC). El GitHub Action las baja con tools/paquetes/armar.js y deja
+    // data/PAQ_<X>.json.gz = { paquete, nombre, items: [...] } con cada
+    // registro YA en el esquema de COLUMNAS_LISTA. Por eso aqui no hay nada que
+    // interpretar, solo validar la forma.
+    //
+    // lista_origen viene como "PAQ_X:<fuente>" para que en Excel se pueda
+    // filtrar por fuente; la fuente legible va en programa_motivo, que es la
+    // columna que el buscador si muestra.
+    function parsePaquete(textoCrudo) {
+      let datos;
+      try {
+        datos = JSON.parse(textoCrudo);
+      } catch (err) {
+        throw new Error("El paquete no es JSON valido: " + err.message);
+      }
+      if (!datos || !Array.isArray(datos.items)) {
+        throw new Error("El paquete no trae 'items'. ¿Ya corrio el GitHub Action que lo arma?");
+      }
+      const registros = datos.items.filter((r) => r && r.registro_id && r.nombre_principal);
+      if (!registros.length) {
+        throw new Error("El paquete " + (datos.paquete || "") + " vino sin registros.");
+      }
+      return registros;
+    }
 
     // ---- Adaptador: inhabilitados del Banco Africano de Desarrollo (AfDB) ----
     // Fuente OFICIAL DEL BANCO, no de un agregador. Su página de debarment

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probar fuentes de paquetes</title>
+<style>
+  :root { --bg:#f8fafc; --fg:#0f172a; --mut:#64748b; --bd:#e2e8f0; --ok:#15803d; --mal:#b91c1c; --card:#fff; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  p { margin:4px 0 12px; color:var(--mut); max-width:900px; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:12px; margin-bottom:12px; }
+  textarea { width:100%; min-height:180px; font:12px ui-monospace, Consolas, monospace; box-sizing:border-box; }
+  button { font:inherit; padding:6px 12px; border-radius:8px; border:1px solid var(--bd); background:#2563eb; color:#fff; cursor:pointer; }
+  button.sec { background:#fff; color:var(--fg); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--bd); padding:4px 6px; text-align:left; vertical-align:top; }
+  .ok { color:var(--ok); font-weight:600; } .mal { color:var(--mal); font-weight:600; }
+  pre { white-space:pre-wrap; font:12px ui-monospace, Consolas, monospace; margin:0; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Probar fuentes de paquetes</h1>
+<p>Corre el MISMO motor que usa el GitHub Action (<code>motor.js</code>) contra las fuentes de <code>paquetes.json</code>, o contra una entrada nueva que pegues abajo, sin publicar nada. Desde el navegador solo se pueden leer en vivo las fuentes que mandan CORS; si una no lo manda, aquí falla aunque en el Action funcione.</p>
+
+<div class="card">
+  <button id="btnTodas">Probar todas las de paquetes.json</button>
+  <span id="estado" style="margin-left:8px;color:var(--mut)"></span>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:6px"><b>Entrada nueva</b> (un objeto de <code>fuentes</code>, tal como iría en paquetes.json)</div>
+  <textarea id="entrada" spellcheck="false" placeholder='{ "id": "xx_ejemplo", "paquete": "PAQ_PEP_INT", "titulo": "...", "url": "https://...", "formato": "json", "registros": "data", "nombre": ["{name}"], "tipo_sujeto": "Persona" }'></textarea>
+  <div style="margin-top:6px"><button id="btnUna">Probar esta entrada</button></div>
+</div>
+
+<div class="card scroll"><table id="tabla"><thead><tr>
+  <th>fuente</th><th>páginas</th><th>leídos</th><th>filtrados</th><th>sin nombre</th><th>registros</th><th>mínimo</th><th>resultado</th>
+</tr></thead><tbody></tbody></table></div>
+
+<div class="card"><pre id="detalle"></pre></div>
+
+<script src="motor.js"></script>
+<script>
+  // Todo se pinta con textContent: lo que llega de las fuentes es externo.
+  const $ = (id) => document.getElementById(id);
+  const hoy = new Date().toISOString().slice(0, 10);
+  let cfg = null;
+
+  async function cargarCfg() {
+    if (!cfg) cfg = await (await fetch("../../paquetes.json", { cache: "no-store" })).json();
+    return cfg;
+  }
+
+  function fila(celdas, clase) {
+    const tr = document.createElement("tr");
+    celdas.forEach((c, i) => {
+      const td = document.createElement("td");
+      td.textContent = c;
+      if (i === celdas.length - 1 && clase) td.className = clase;
+      tr.appendChild(td);
+    });
+    $("tabla").querySelector("tbody").appendChild(tr);
+  }
+
+  function detalle(txt) { $("detalle").textContent += txt + "\n"; }
+
+  async function probar(f, paquetes) {
+    const errs = MotorPaquetes.validarFuente(f, paquetes);
+    if (errs.length) { fila([f.id || "?", "", "", "", "", "", "", "config: " + errs.join("; ")], "mal"); return; }
+    try {
+      const { crudos, paginas } = await MotorPaquetes.descargarFuente(f, (u) => fetch(u, { cache: "no-store" }));
+      const m = MotorPaquetes.mapearFuente(crudos, f, f.paquete, paquetes[f.paquete], hoy);
+      const n = m.registros.length, minimo = f.minimo || 1;
+      fila([f.id, paginas, m.leidos, m.filtrados, m.sinNombre, n, minimo, n >= minimo ? "OK" : "bajo el mínimo"], n >= minimo ? "ok" : "mal");
+      detalle("=== " + f.id + " — " + n + " registros");
+      m.registros.slice(0, 3).forEach((r) => detalle(JSON.stringify(r, null, 1)));
+    } catch (e) {
+      fila([f.id, "", "", "", "", "", "", (e && e.message) || String(e)], "mal");
+    }
+  }
+
+  function limpiarSalida() { $("tabla").querySelector("tbody").textContent = ""; $("detalle").textContent = ""; }
+
+  $("btnTodas").addEventListener("click", async () => {
+    limpiarSalida();
+    const c = await cargarCfg();
+    const fuentes = c.fuentes.filter((f) => !f.desactivada);
+    for (let i = 0; i < fuentes.length; i++) {
+      $("estado").textContent = (i + 1) + " de " + fuentes.length + "…";
+      await probar(fuentes[i], c.paquetes);
+    }
+    $("estado").textContent = "listo";
+  });
+
+  $("btnUna").addEventListener("click", async () => {
+    limpiarSalida();
+    let f;
+    try { f = JSON.parse($("entrada").value); } catch (e) { fila(["(entrada)", "", "", "", "", "", "", "JSON inválido: " + e.message], "mal"); return; }
+    const c = await cargarCfg();
+    await probar(f, c.paquetes);
+  });
+</script>
+</body>
+</html>
