@@ -190,6 +190,92 @@
     });
   }
 
+  // ---------------------------------------------------------------- XML
+
+  // Convierte un XML de DATOS en objetos de JS, para leerlo con las mismas
+  // rutas y plantillas que un JSON:
+  //   elemento con solo texto          -> "texto"
+  //   elemento con hijos o atributos   -> { hijo: ..., "@atributo": ..., "#text": ... }
+  //   hijos con el mismo nombre        -> arreglo
+  // La raiz queda como primer nivel ({ MemberData: {...} }), los prefijos de
+  // espacio de nombres se quitan (<ns:Nombre> -> Nombre), los atributos xmlns
+  // se ignoran y xsi:nil="true" vale "". Las entidades se decodifican despues,
+  // en limpiar(), como en todo lo demas.
+  // No es un parser general: no procesa DTD internos. Basta para listas que se
+  // publican como datos (Congreso de EE. UU., Comunes de Canada, Camara de Chile).
+  // Se escribe a mano porque Node no trae DOMParser y este archivo corre igual
+  // en el Action y en el navegador.
+  function xmlAObjeto(texto) {
+    const t = String(texto)
+      .replace(/<\?[\s\S]*?\?>/g, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<!DOCTYPE[^>[]*(\[[\s\S]*?\])?\s*>/gi, "");
+    const RE = /<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([A-Za-z_][\w.\-:]*)((?:\s+[^\s=\/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+    const RE_ATR = /([^\s=\/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    const local = (n) => { const i = n.indexOf(":"); return i < 0 ? n : n.slice(i + 1); };
+    const tiene = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+    const nuevo = (nombre, atrTexto) => {
+      const n = { nombre: nombre, hijos: {}, atrs: {}, texto: "", nil: false };
+      let a;
+      RE_ATR.lastIndex = 0;
+      while ((a = RE_ATR.exec(atrTexto || "")) !== null) {
+        const k = a[1];
+        const v = a[2] !== undefined ? a[2] : a[3];
+        if (k === "xmlns" || k.indexOf("xmlns:") === 0) continue;
+        if (local(k) === "nil") { if (v === "true") n.nil = true; continue; }
+        n.atrs["@" + local(k)] = v;
+      }
+      return n;
+    };
+    const valor = (n) => {
+      if (n.nil) return "";
+      const hayHijos = Object.keys(n.hijos).length > 0;
+      const hayAtrs = Object.keys(n.atrs).length > 0;
+      if (!hayHijos && !hayAtrs) return n.texto.trim();
+      const o = {};
+      Object.keys(n.atrs).forEach((k) => { o[k] = n.atrs[k]; });
+      Object.keys(n.hijos).forEach((k) => { o[k] = n.hijos[k]; });
+      if (n.texto.trim()) o["#text"] = n.texto.trim();
+      return o;
+    };
+    const agregar = (padre, nombre, v) => {
+      if (!tiene(padre.hijos, nombre)) padre.hijos[nombre] = v;
+      else if (Array.isArray(padre.hijos[nombre])) padre.hijos[nombre].push(v);
+      else padre.hijos[nombre] = [padre.hijos[nombre], v];
+    };
+
+    const raiz = nuevo("#raiz", "");
+    const pila = [raiz];
+    let m;
+    while ((m = RE.exec(t)) !== null) {
+      const actual = pila[pila.length - 1];
+      if (m[1] !== undefined) { actual.texto += m[1]; continue; }   // CDATA
+      if (m[6] !== undefined) { actual.texto += m[6]; continue; }   // texto
+      const nombre = local(m[3]);
+      if (m[2] === "/") {
+        // Cierre: se tolera un XML con etiquetas mal anidadas cerrando hasta
+        // encontrar la que corresponde.
+        for (let i = pila.length - 1; i > 0; i--) {
+          if (pila[i].nombre === nombre) {
+            while (pila.length > i) {
+              const n = pila.pop();
+              agregar(pila[pila.length - 1], n.nombre, valor(n));
+            }
+            break;
+          }
+        }
+        continue;
+      }
+      const n = nuevo(nombre, m[4]);
+      if (m[5] === "/") agregar(actual, nombre, valor(n));
+      else pila.push(n);
+    }
+    while (pila.length > 1) { const n = pila.pop(); agregar(pila[pila.length - 1], n.nombre, valor(n)); }
+    if (!Object.keys(raiz.hijos).length) throw new Error("El XML vino vacio o no se pudo leer.");
+    return raiz.hijos;
+  }
+
   // ---------------------------------------------------------------- descarga
 
   function extraerRegistros(datos, cfg) {
@@ -221,12 +307,17 @@
       if (txt.charCodeAt(0) === 0xFEFF) txt = txt.slice(1);
       return txt;
     };
-    const esCSV = (cfg.formato || "json").toLowerCase() === "csv";
-    const interpretar = (txt) => (esCSV ? csvAObjetos(txt, cfg) : extraerRegistros(JSON.parse(txt), cfg));
+    const formato = (cfg.formato || "json").toLowerCase();
+    const esCSV = formato === "csv";
+    const interpretar = (txt) => {
+      if (esCSV) return csvAObjetos(txt, cfg);
+      if (formato === "xml") return extraerRegistros(xmlAObjeto(txt), cfg);
+      return extraerRegistros(JSON.parse(txt), cfg);
+    };
 
     const pag = cfg.paginacion;
     if (!pag) return { crudos: interpretar(await leer(cfg.url)), paginas: 1 };
-    if (esCSV) throw new Error("La paginacion solo se soporta en fuentes JSON.");
+    if (formato !== "json") throw new Error("La paginacion solo se soporta en fuentes JSON.");
 
     const tope = pag.max || 100;
     const todos = [];
@@ -387,7 +478,7 @@
   }
 
   return {
-    valores, nodo, plantilla, fechaISO, limpiar, parseCSV, csvAObjetos,
+    valores, nodo, plantilla, fechaISO, limpiar, parseCSV, csvAObjetos, xmlAObjeto,
     extraerRegistros, descargarFuente, mapearFuente, validarFuente,
   };
 });
