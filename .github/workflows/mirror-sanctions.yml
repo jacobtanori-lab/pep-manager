@@ -4,15 +4,18 @@ on:
   schedule:
     - cron: "0 9 * * *"
   workflow_dispatch: {}
-  # Agregar o corregir una fuente de paquetes.json la arma en el acto, sin
-  # esperar al cron. No hace bucle: el commit del propio bot solo toca data/
-  # (fuera de estos paths) y ademas los push con GITHUB_TOKEN no disparan
-  # workflows.
+  # Agregar o corregir una fuente -- de paquetes.json o de
+  # sanctions-sources.json -- la arma en el acto, sin esperar al cron.
+  # No hace bucle: el commit del propio bot solo toca data/ (fuera de estos
+  # paths) y ademas los push con GITHUB_TOKEN no disparan workflows.
+  # Ojo: el propio archivo del workflow NO esta en la lista, asi que cambiar
+  # este archivo no lanza una corrida; para eso esta workflow_dispatch.
   push:
     branches: [main]
     paths:
       - "paquetes.json"
       - "tools/paquetes/**"
+      - "sanctions-sources.json"
 
 permissions:
   contents: write
