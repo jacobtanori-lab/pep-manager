@@ -28,6 +28,9 @@
  *             entera vale "" (asi "Partido: " no aparece cuando no hay partido).
  *             |mapa traduce el valor con cfg.mapas[mapa] (codigos de cargo,
  *             tipos de sujeto...).
+ * Filtros:    "filtro": [{ "campo": "{ruta}", <condicion> }, ...], todas deben
+ *             cumplirse. Condiciones: igual, distinto, en (lista), contiene
+ *             (sin distinguir mayusculas), no_vacio.
  */
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) module.exports = fabrica();
@@ -280,6 +283,7 @@
       if (f.igual !== undefined && v !== String(f.igual)) return false;
       if (f.distinto !== undefined && v === String(f.distinto)) return false;
       if (f.en !== undefined && !f.en.map(String).includes(v)) return false;
+      if (f.contiene !== undefined && v.toLowerCase().indexOf(String(f.contiene).toLowerCase()) === -1) return false;
       if (f.no_vacio && !v) return false;
     }
     return true;
