@@ -52,7 +52,10 @@ async function traer(url, cfg) {
       if (r.status === 429 || r.status >= 500) { ultimo = new Error("HTTP " + r.status + " en " + url); continue; }
       return r;
     } catch (e) {
-      ultimo = e;
+      // "fetch failed" no dice nada: la causa real (certificado, DNS,
+      // conexion rechazada, tiempo agotado) viene en e.cause.
+      const causa = e && e.cause ? (e.cause.code || e.cause.message || "") : "";
+      ultimo = new Error(((e && e.message) || String(e)) + (causa ? " (" + causa + ")" : ""));
     }
   }
   throw ultimo;
