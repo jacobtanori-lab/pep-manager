@@ -436,9 +436,12 @@ jobs:
         # intermedio que lo une a una raiz de confianza. Navegadores y curl en
         # Windows lo completan solos; Node no, y falla con "fetch failed". Este
         # archivo le da a Node esos intermedios publicos, asi la verificacion
-        # TLS sigue ACTIVA (nunca se apaga). Hoy trae uno: "Sectigo Public
-        # Server Authentication CA DV R36", el de www.asamblea.gob.pa
-        # (verificado el 30-nov-2026 contra la raiz Sectigo R46). Para otro
+        # TLS sigue ACTIVA (nunca se apaga). Hoy trae dos, verificados el
+        # 30-nov-2026 con openssl contra su raiz: "Sectigo Public Server
+        # Authentication CA DV R36" (www.asamblea.gob.pa, raiz Sectigo R46) y
+        # "Hongkong Post e-Cert SSL CA 3 - 17" (app4.legco.gov.hk, raiz
+        # Hongkong Post Root CA 3). El sintoma en el log es
+        # "fetch failed (UNABLE_TO_VERIFY_LEAF_SIGNATURE)". Para otro
         # sitio: sacar el intermedio de la URL "CA Issuers" de su certificado,
         # comprobarlo con openssl verify y anexarlo en PEM.
         env:
