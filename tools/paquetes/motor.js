@@ -31,6 +31,10 @@
  * Filtros:    "filtro": [{ "campo": "{ruta}", <condicion> }, ...], todas deben
  *             cumplirse. Condiciones: igual, distinto, en (lista), contiene
  *             (sin distinguir mayusculas), no_vacio.
+ * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
+ *             primera que no salga vacia.
+ * Limpieza:   "quitar_del_nombre" es una expresion regular que se aplica a
+ *             todas las coincidencias (titulos al inicio y al final).
  */
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) module.exports = fabrica();
@@ -405,7 +409,9 @@
       }
       return "";
     };
-    const reQuitar = cfg.quitar_del_nombre ? new RegExp(cfg.quitar_del_nombre, "i") : null;
+    // "g": un nombre puede traer titulos al inicio Y al final ("Dra. Ir. ENI
+    // SUMARNI, M.Kes."); las expresiones ancladas con ^ o $ siguen igual.
+    const reQuitar = cfg.quitar_del_nombre ? new RegExp(cfg.quitar_del_nombre, "gi") : null;
     const esPEP = infoPaquete && infoPaquete.tipo === "pep";
     const contexto = cfg.titulo + (cfg.pais ? " (" + cfg.pais + ")" : "");
     const fuenteTxt = "Fuente: " + (cfg.publicador || cfg.titulo) + " — " + (cfg.url_pagina || cfg.url);
@@ -436,7 +442,9 @@
       vistos.add(rid);
 
       const nacRaw = P(obj, cfg.fecha_nacimiento);
-      const motivo = P(obj, cfg.motivo);
+      // Como "nombre", "motivo" puede ser una lista: vale la primera plantilla
+      // que no salga vacia (diputado por distrito, o si no, senador por estado).
+      const motivo = Array.isArray(cfg.motivo) ? primero(obj, cfg.motivo) : P(obj, cfg.motivo);
       let notas = [
         vencida ? "VIGENCIA TERMINADA el " + fin + ": ya no esta vigente; se conserva como antecedente." : "",
         (fin && !vencida) ? "Vigente hasta " + fin + "." : "",
