@@ -128,7 +128,7 @@ de su **fuente original** (nunca de la descarga de OpenSanctions):
 
 | Paquete | Qué junta | Fuentes (al 30-nov-2026) |
 |---|---|---|
-| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá (6,104) |
+| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Comité Europeo de las Regiones, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá, Parlamento de Australia, Bulgaria, Dáil y Seanad de Irlanda, Nepal, DPD de Indonesia (7,861) |
 | `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania (1,218) |
 | `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas, Reserva Federal de EE. UU., mercado de valores de Turquía, "Lista Suja" de Brasil (2,045) |
 
