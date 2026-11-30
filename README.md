@@ -76,12 +76,12 @@ de su **fuente original** (nunca de la descarga de OpenSanctions):
 
 | Paquete | Qué junta | Fuentes (al 30-nov-2026) |
 |---|---|---|
-| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Estonia, Israel, Corea del Sur, Hong Kong, Congo (5,073) |
+| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá (6,104) |
 | `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania (1,218) |
 | `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas, Reserva Federal de EE. UU., mercado de valores de Turquía, "Lista Suja" de Brasil (2,045) |
 
 **Agregar una fuente no requiere código**: es una entrada en `paquetes.json` que dice
-dónde está el dato y cómo se lee cada campo. El mini-lenguaje está documentado al
+dónde está el dato (JSON, CSV o XML) y cómo se lee cada campo. El mini-lenguaje está documentado al
 inicio de `tools/paquetes/motor.js`; para probar una entrada antes de publicarla está
 `tools/paquetes/probar.html`. Al hacer push de `paquetes.json`, el Action arma el
 paquete solo. Si una fuente falla, o de pronto trae menos de la mitad que antes, se
