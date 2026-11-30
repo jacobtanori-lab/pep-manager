@@ -74,11 +74,11 @@ sola lista de `CAT_Listas` —una tarjeta, una tabla, un espejo `data/PAQ_<X>.js
 que junta muchas fuentes chicas de otros países de la misma categoría, cada una leída
 de su **fuente original** (nunca de la descarga de OpenSanctions):
 
-| Paquete | Qué junta | Piloto |
+| Paquete | Qué junta | Fuentes (al 30-nov-2026) |
 |---|---|---|
-| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Senado de Brasil, Comunes del Reino Unido, Senado de Francia (1,661) |
+| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Senado de Brasil, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Estonia, Israel, Corea del Sur, Hong Kong (3,803) |
 | `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania (1,218) |
-| `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas (514) |
+| `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas, Reserva Federal de EE. UU., mercado de valores de Turquía, "Lista Suja" de Brasil (2,045) |
 
 **Agregar una fuente no requiere código**: es una entrada en `paquetes.json` que dice
 dónde está el dato y cómo se lee cada campo. El mini-lenguaje está documentado al
