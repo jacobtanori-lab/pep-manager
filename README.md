@@ -59,7 +59,8 @@ basta la entrada y **no hace falta código nuevo**.
 | Carril | Cómo se obtiene | Cuándo se usa |
 |--------|-----------------|---------------|
 | **Espejo** | Un GitHub Action baja la fuente y la commitea comprimida en `data/<ID>.<fmt>.gz`; la app la lee del mismo origen, así que **no hay CORS** | Fuentes de dominio público o con licencia abierta. Las fuentes a espejar se declaran en `sanctions-sources.json` |
-| **Espejo manual** | Igual, pero el archivo lo arma una persona raspando el sitio **desde un navegador**; el Action no lo baja | Fuentes de dominio público cuyo **WAF bloquea al runner** (US Marshals, Secret Service, ICE) o que solo existen como HTML. Se declaran igual, con `"manual": true` |
+| **Espejo raspado** | El mismo Action **lee el sitio y lo transforma** al esquema del adaptador, con `tools/espejos/armar.js` | Fuentes de dominio público que no publican un archivo, solo HTML. Se declaran con `"generado": true` y su `cada_dias` |
+| **Espejo manual** | El archivo lo arma una persona raspando el sitio **desde un navegador**; el Action no lo baja | Último recurso: fuentes que **bloquean a propósito** a cualquier cliente que no sea un navegador. Hoy solo `USMARSHALS`. Se declara con `"manual": true` |
 | **En vivo** | La app descarga la fuente directo desde el navegador | Fuentes que **no se pueden redistribuir** (OpenSanctions es CC-BY-NC; los términos del AfDB reservan el copyright) y que sí mandan CORS |
 
 Una fuente que ni permite espejo ni manda CORS no sirve por ninguno de los dos
@@ -68,19 +69,55 @@ carriles: es la razón de que ADB y EBRD se lean vía OpenSanctions y no de su b
 El orden de descarga al actualizar es: espejo comprimido → espejo plano → fuente
 original → y si todo falla, subida manual del archivo.
 
-Los **7 espejos manuales** al 30-nov-2026 son `USMARSHALS`, `USSS`, `ICE`, `NCA`,
-`US_FTO`, `UK_PROSCRIBED` y `CA_TERROR`. Dos advertencias que costaron caro:
+#### Espejos raspados: `tools/espejos`
 
-- En `CAT_Listas` su `url_fuente` está **vacía** a propósito, porque la fuente no
-  se puede bajar desde el navegador del usuario. El efecto secundario es que
-  **"Actualizar ahora" en la app solo relee el archivo del repo**: no hay fuente
-  a la que caer. Refrescarlos de verdad es volver a raspar el sitio y commitear.
-- Por eso el paso de frescura los vigila **por el campo `captured`** que trae el
-  propio archivo, no por fallas de descarga (nunca se intenta ninguna). La
-  tolerancia es `MAX_DIAS_CAPTURA` = **30 días para las siete**; se puede ajustar
-  por lista con `max_dias_captura`, pero hoy ninguna lo usa. Quien arme uno de
-  estos archivos **tiene que escribir `captured`**: si falta, el job se pone en
-  rojo a propósito. Estas 7 estuvieron 100 días congeladas sin que nada avisara.
+Siete listas no publican un archivo que se pueda copiar: hay que leer su sitio y
+armar el JSON. Estuvieron **100 días congeladas** porque nadie lo hacía (se
+descubrió el 30-nov-2026, con dos bajas de la NCA sirviendo como falsos
+positivos). Desde entonces **seis las arma el Action**:
+
+| Lista | Qué se lee | Peticiones | Cadencia |
+|---|---|---|---|
+| `CA_TERROR` | XML Atom oficial de Public Safety Canada | 1 | diaria |
+| `US_FTO` | tabla de designaciones en state.gov | 1 | diaria |
+| `UK_PROSCRIBED` | versión accesible de gov.uk | 1 | diaria |
+| `NCA` | listado de most wanted (`limit=0`) | 1 | diaria |
+| `USSS` | listado + una página por ficha | ~33 | 30 días |
+| `ICE` | 3 páginas de listado + una por ficha | ~38 | 30 días |
+
+Un generador por fuente en `tools/espejos/fuentes/`, los ayudantes comunes en
+`tools/espejos/html.js`, y `armar.js` decide a quién le toca **comparando el
+campo `captured` del archivo que ya está en `data/` con su `cada_dias`**: no hay
+calendario aparte. Para rearmar algo antes de su turno, se lanza el workflow a
+mano con el campo `forzar` (`USSS,ICE` o `todo`).
+
+Reglas que trae el corredor, aprendidas a golpes:
+
+- **Si una sola ficha no se puede leer, no se escribe el archivo.** En una lista
+  de buscados, perder a una persona en silencio es el error que importa, y los
+  guardas de volumen no lo atrapan: la primera corrida escribió 27 de 32 sin
+  queja. Se conserva la copia previa y se reintenta al día siguiente.
+- Además del mínimo absoluto, se rechaza una corrida que traiga **menos de la
+  mitad** que la anterior, o cualquier registro sin nombre.
+- Si el contenido sale idéntico al previo, **no se reescribe**, para no generar
+  commits diarios espurios (lo mismo que busca el `gzip -n`).
+
+**`USMARSHALS` sigue siendo manual**, y no por falta de ganas: `usmarshals.gov`
+responde **403 de Akamai** a cualquier cliente que no sea un navegador. Sortear
+ese bloqueo sería evadir un control que el sitio puso a propósito, así que no se
+hace. Hay que raspar el sitio desde un navegador y commitear el archivo.
+
+Dos cosas que valen para las siete:
+
+- En `CAT_Listas` su `url_fuente` está **vacía** a propósito. El efecto
+  secundario es que **"Actualizar ahora" en la app solo relee el archivo del
+  repo**: no hay fuente a la que caer. El botón sirve para que el libro tome lo
+  que el Action ya publicó, no para refrescar la fuente.
+- El paso de frescura las vigila **por el campo `captured`** del propio archivo,
+  no por fallas de descarga (nunca se intenta ninguna). Tolerancia
+  `MAX_DIAS_CAPTURA` = **30 días**, ajustable por lista con `max_dias_captura`.
+  Quien arme uno de estos archivos **tiene que escribir `captured`**: si falta,
+  el job se pone en rojo a propósito.
 
 #### Paquetes: muchas fuentes chicas en una sola lista
 
