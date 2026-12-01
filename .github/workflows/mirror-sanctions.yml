@@ -72,6 +72,22 @@ jobs:
           HOY=$(date -u +%F)
           AHORA=$(date -u +%s)
 
+          # Huella de CONTENIDO de un archivo, para no guardar otra copia
+          # cuando los datos no cambiaron. Un .gz que cambia en un solo byte se
+          # guarda ENTERO otra vez en git, y el 1-dic-2026 el historial ya
+          # pesaba 585 MB, casi todo por copias sin nada nuevo:
+          #   - CSL: las mismas 26,337 lineas en distinto orden en cada descarga
+          #     (343 MB en 150 copias);
+          #   - ONU: identica salvo dateGenerated="..." del encabezado;
+          #   - UE (generationDate) y UK (<DateGenerated>) llevan marcas iguales.
+          # Por eso se quitan esas marcas y se ordenan las lineas antes de
+          # comparar. Solo sirve para COMPARAR: lo que se guarda es el archivo
+          # tal como llego.
+          huella() {
+            sed -E 's/dateGenerated="[^"]*"//g; s/generationDate="[^"]*"//g; s#<DateGenerated>[^<]*</DateGenerated>##g' \
+              | LC_ALL=C sort | sha256sum | cut -d' ' -f1
+          }
+
           # exito -> borra el marcador de falla (si lo habia)
           marcar_ok() {
             jq --arg id "$1" 'del(.[$id])' "$ESTADO" > "$TMP_ESTADO" && mv "$TMP_ESTADO" "$ESTADO"
@@ -149,7 +165,14 @@ jobs:
             echo "Descargando $id -> data/$file.gz"
             if curl -L --fail --silent --show-error --retry 3 --max-time "$mt" \
                  -A "$ua" -o "data/$file.tmp" "$url"; then
-              if [ -s "data/$file.tmp" ]; then
+              if [ -s "data/$file.tmp" ] && [ -s "data/$file.gz" ] && \
+                 [ "$(huella < "data/$file.tmp")" = "$(gzip -dc "data/$file.gz" | huella)" ]; then
+                # Mismos datos que la copia guardada: NO se reescribe, asi no
+                # hay commit ni otra copia completa en el historial de git.
+                echo "SIN CAMBIOS $id (mismos datos; solo cambio el orden o la marca de fecha)"
+                rm -f "data/$file.tmp"
+                marcar_ok "$id"
+              elif [ -s "data/$file.tmp" ]; then
                 gzip -9 -nc "data/$file.tmp" > "data/$file.gz"
                 rm -f "data/$file.tmp" "data/$file"
                 echo "OK $id -> data/$file.gz ($(wc -c < "data/$file.gz") bytes)"
