@@ -1053,6 +1053,26 @@
       "notas": ["Partido: {partia}", "Lugar de nacimiento: {vendlindje}"]
     },
     {
+      "id": "ma_representatives",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Cámara de Representantes de Marruecos",
+      "pais": "Marruecos",
+      "publicador": "Chambre des Représentants (data.gov.ma)",
+      "opensanctions": "ma_representatives",
+      "_nota": "Lista de diputados en datos abiertos (XLSX, hoja en francés; la otra hoja es la misma en árabe). OJO: el archivo no dice su fecha y parece ser la legislatura 2021-2026; Marruecos tenía elecciones legislativas en 2026, así que puede incluir a quienes ya dejaron el escaño. Se integra a pedido del usuario (1-dic-2026): siguen siendo PEP como ex legisladores, y el paquete tomará la lista nueva en cuanto data.gov.ma la publique en este mismo recurso. Si publican un recurso nuevo, cambiar la URL.",
+      "url": "https://data.gov.ma/data/fr/dataset/cc2ed3f0-218b-4cd7-99ce-7f0d99cd5aff/resource/31a247d0-5c34-48e3-8c47-8df8dd30bf0c/download/opendata-liste-dep-v2.xlsx",
+      "url_pagina": "https://data.gov.ma/data/fr/dataset/cc2ed3f0-218b-4cd7-99ce-7f0d99cd5aff",
+      "formato": "xlsx",
+      "hoja": "fr",
+      "minimo": 300,
+      "filtro": [{ "campo": "{Prénom et Nom}", "no_vacio": true }],
+      "nombre": ["{Prénom et Nom}"],
+      "tipo_sujeto": "Persona",
+      "motivo": "Diputado(a) por {Nom de la Circonscription} (lista de data.gov.ma sin fecha; puede incluir ex diputados)",
+      "id_original": "{Prénom et Nom}|{Nom de la Circonscription}",
+      "notas": ["Partido: {Appartenance politique}", "Grupo parlamentario: {Groupe ou groupement parlementaire}", "Región: {Région}", "Tipo de circunscripción: {Type de Circonscription}"]
+    },
+    {
       "id": "us_fed_enforcements",
       "paquete": "PAQ_INHAB_INT",
       "titulo": "Reserva Federal de EE. UU., personas prohibidas en la banca",
