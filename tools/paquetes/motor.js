@@ -22,7 +22,8 @@
  * ---- Mini-lenguaje de las entradas de paquetes.json ----
  * Rutas:      "a.b.c"; los arreglos se aplanan solos ("lists.reference" lee
  *             la referencia de cada elemento de lists); "*" recorre los
- *             valores de un objeto ("offenses.*"). Si un campo se llama
+ *             valores de un objeto ("offenses.*"); "lista[-1]" toma solo el
+ *             ultimo elemento y "lista[0]" el primero. Si un campo se llama
  *             literalmente "a.b", esa ruta lo lee directo.
  * Plantillas: texto con marcas {ruta} o {ruta|mapa}; "Partido: {Partido}".
  *             Si TODAS las marcas de una plantilla salen vacias, la plantilla
@@ -39,6 +40,8 @@
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
  *             columnas tambien como "#A", "#B"...).
+ * ZIP:        "zip": nombre del archivo de adentro que se lee (con su formato).
+ * Repetidos:  "unico": plantilla; se queda la primera fila de cada valor.
  * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
  *             la URL del archivo en esa pagina antes de bajarlo.
  * Red:        "ua" y "idioma" (cabecera Accept-Language) los aplica armar.js
@@ -106,11 +109,19 @@
     }
     let actuales = [obj];
     for (const parteCruda of String(ruta).split(".")) {
-      const parte = parteCruda.endsWith("[]") ? parteCruda.slice(0, -2) : parteCruda;
+      // "NAME[-1]" toma solo el ultimo elemento (NAME[0], el primero): el
+      // Bundestag guarda el historial de nombres y el vigente es el ultimo.
+      const mi = /^(.*)\[(-?\d+)\]$/.exec(parteCruda);
+      const parte = mi ? mi[1] : (parteCruda.endsWith("[]") ? parteCruda.slice(0, -2) : parteCruda);
       const sig = [];
       for (const a of actuales) {
         if (a === null || a === undefined || typeof a !== "object") continue;
-        const vs = (parte === "*") ? Object.values(a) : [a[parte]];
+        let vs = (parte === "*") ? Object.values(a) : [a[parte]];
+        if (mi) {
+          const arr = [].concat(vs[0] === undefined || vs[0] === null ? [] : vs[0]);
+          const i = Number(mi[2]) < 0 ? arr.length + Number(mi[2]) : Number(mi[2]);
+          vs = (i >= 0 && i < arr.length) ? [arr[i]] : [];
+        }
         for (const v of vs) {
           if (Array.isArray(v)) v.forEach((x) => sig.push(x));
           else if (v !== undefined && v !== null) sig.push(v);
@@ -502,6 +513,15 @@
       return { crudos: await xlsxAObjetos(await bajar(urlDatos), cfg), paginas: 1, url: urlDatos };
     }
 
+    // Archivo comprimido: "zip" es el nombre del archivo de adentro que se
+    // lee (el Bundestag publica MDB_STAMMDATEN.XML dentro de un ZIP).
+    if (cfg.zip) {
+      if (cfg.paginacion) throw new Error("La paginacion no se soporta en fuentes ZIP.");
+      const parte = await abrirZip(await bajar(urlDatos))(cfg.zip);
+      if (parte === null) throw new Error("El ZIP no trae el archivo " + cfg.zip + ".");
+      return { crudos: interpretar(parte.charCodeAt(0) === 0xFEFF ? parte.slice(1) : parte), paginas: 1, url: urlDatos };
+    }
+
     const pag = cfg.paginacion;
     if (!pag) return { crudos: interpretar(await leer(urlDatos)), paginas: 1, url: urlDatos };
     if (formato !== "json") throw new Error("La paginacion solo se soporta en fuentes JSON.");
@@ -603,8 +623,17 @@
     const vistos = new Set();
     let filtrados = 0, sinNombre = 0;
 
+    // "unico": plantilla que identifica a la persona cuando la fuente trae
+    // varias filas por ella (la HATVP publica una fila por DECLARACION, unas
+    // cuatro por diputado). Se queda la primera fila de cada una.
+    const yaVistos = new Set();
     crudos.forEach((obj, n) => {
       if (cfg.filtro && !pasaFiltros(obj, cfg.filtro, mapas)) { filtrados++; return; }
+      if (cfg.unico) {
+        const clave = P(obj, cfg.unico);
+        if (clave && yaVistos.has(clave)) { filtrados++; return; }
+        if (clave) yaVistos.add(clave);
+      }
       let nombre = primero(obj, cfg.nombre);
       if (reQuitar) nombre = limpiar(nombre.replace(reQuitar, ""));
       if (!nombre) { sinNombre++; return; }
