@@ -129,14 +129,15 @@ Dos cosas que valen para las siete:
 
 #### Paquetes: muchas fuentes chicas en una sola lista
 
-Desde el 30-nov-2026 hay además **3 paquetes** (33 listas en total). Un paquete es una
+Desde el 30-nov-2026 hay además **paquetes** (4 al 1-dic-2026; 34 listas en total). Un paquete es una
 sola lista de `CAT_Listas` —una tarjeta, una tabla, un espejo `data/PAQ_<X>.json.gz`—
 que junta muchas fuentes chicas de otros países de la misma categoría, cada una leída
 de su **fuente original** (nunca de la descarga de OpenSanctions):
 
 | Paquete | Qué junta | Fuentes (al 30-nov-2026) |
 |---|---|---|
-| `PAQ_PEP_INT` | PEPs: parlamentos y gobiernos | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Comité Europeo de las Regiones, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá, Parlamento de Australia, Bulgaria, Dáil y Seanad de Irlanda, Nepal, DPD de Indonesia, Valonia, Madagascar, las dos cámaras de Uzbekistán; además el *Plum Book* (altos cargos federales de EE. UU.) y los alcaldes y funcionarios municipales de Sudáfrica (14,526) |
+| `PAQ_PEP_INT` | PEPs: parlamentos y asambleas | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Comité Europeo de las Regiones, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá, Parlamento de Australia, Bulgaria, Dáil y Seanad de Irlanda, Nepal, DPD de Indonesia, Valonia, Madagascar, las dos cámaras de Uzbekistán (8,309) |
+| `PAQ_PEP_GOB_INT` | PEPs: altos cargos de gobiernos, sin legisladores (separado de `PAQ_PEP_INT` el 1-dic-2026, cuando ese paquete llegó a 14,526 registros) | *Plum Book* (altos cargos federales de EE. UU.), alcaldes y funcionarios municipales de Sudáfrica (6,217) |
 | `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania (1,218) |
 | `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas, Reserva Federal de EE. UU., mercado de valores de Turquía, "Lista Suja" de Brasil (2,046) |
 
