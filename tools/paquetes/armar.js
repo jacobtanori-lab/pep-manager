@@ -44,8 +44,12 @@ async function traer(url, cfg) {
   for (let i = 0; i < 3; i++) {
     if (i > 0) await espera(3000 * i);
     try {
+      const headers = { "User-Agent": cfg.ua || UA, "Accept": "application/json, text/csv;q=0.9, */*;q=0.8" };
+      // Hay APIs que deciden el idioma por esta cabecera y, si no la
+      // reconocen, mandan los nombres VACIOS (Senado de Uzbekistan).
+      if (cfg.idioma) headers["Accept-Language"] = cfg.idioma;
       const r = await fetch(url, {
-        headers: { "User-Agent": cfg.ua || UA, "Accept": "application/json, text/csv;q=0.9, */*;q=0.8" },
+        headers,
         redirect: "follow",
         signal: AbortSignal.timeout((cfg.max_time || 120) * 1000),
       });

@@ -22,7 +22,8 @@
  * ---- Mini-lenguaje de las entradas de paquetes.json ----
  * Rutas:      "a.b.c"; los arreglos se aplanan solos ("lists.reference" lee
  *             la referencia de cada elemento de lists); "*" recorre los
- *             valores de un objeto ("offenses.*").
+ *             valores de un objeto ("offenses.*"). Si un campo se llama
+ *             literalmente "a.b", esa ruta lo lee directo.
  * Plantillas: texto con marcas {ruta} o {ruta|mapa}; "Partido: {Partido}".
  *             Si TODAS las marcas de una plantilla salen vacias, la plantilla
  *             entera vale "" (asi "Partido: " no aparece cuando no hay partido).
@@ -33,6 +34,8 @@
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
+ * Red:        "ua" y "idioma" (cabecera Accept-Language) los aplica armar.js
+ *             en el Action; el navegador no los manda.
  * Limpieza:   "quitar_del_nombre" es una expresion regular que se aplica a
  *             todas las coincidencias (titulos al inicio y al final).
  */
@@ -86,6 +89,14 @@
 
   // Hojas (texto) bajo una ruta. Los arreglos se aplanan en cada paso.
   function valores(obj, ruta) {
+    // Algunas APIs nombran sus campos CON punto ("role.role" en Sudafrica): si
+    // el objeto trae la ruta completa como un solo campo, se lee ese campo.
+    if (obj && typeof obj === "object" && !Array.isArray(obj) &&
+        String(ruta).indexOf(".") !== -1 && Object.prototype.hasOwnProperty.call(obj, ruta)) {
+      const v = obj[ruta];
+      return [].concat(v === null || v === undefined ? [] : v)
+        .filter((x) => typeof x !== "object").map(limpiar).filter(Boolean);
+    }
     let actuales = [obj];
     for (const parteCruda of String(ruta).split(".")) {
       const parte = parteCruda.endsWith("[]") ? parteCruda.slice(0, -2) : parteCruda;
