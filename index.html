@@ -1025,7 +1025,8 @@
       // El GitHub Action las arma en data/PAQ_<X>.json.gz con el esquema de 13
       // columnas ya resuelto, asi que el adaptador es el mismo para todos.
       // Agregar una fuente NO toca este archivo. Ver parsePaquete.
-      PAQ_PEP_INT: parsePaquete,           // PEPs internacionales: parlamentos y gobiernos
+      PAQ_PEP_INT: parsePaquete,           // PEPs internacionales: parlamentos
+      PAQ_PEP_GOB_INT: parsePaquete,       // PEPs internacionales: gobiernos y funcionarios
       PAQ_SANC_INT: parsePaquete,          // Sanciones de otras jurisdicciones
       PAQ_INHAB_INT: parsePaquete,         // Inhabilitados: contratacion publica y sector financiero
     };
@@ -5631,9 +5632,32 @@
         const bloqueNum = Math.floor(i / TAMANO_BLOQUE) + 1;
         mostrarOverlay(true, "Escribiendo bloque " + bloqueNum + " de " + totalBloques + "…");
         const bloque = filasValores.slice(i, i + TAMANO_BLOQUE);
-        const addResp = await fetch(wbTabla + "/rows/add", {
-          method: "POST", headers, body: JSON.stringify({ values: bloque }),
-        });
+        // La tabla YA se vacio: si un bloque falla y nos rendimos, queda a
+        // medias hasta la siguiente carga. Los 429/5xx/504 de Graph suelen ser
+        // pasajeros (pasaba al subir listas grandes), asi que cada bloque se
+        // reintenta con espera creciente. Un 4xx distinto es un error real y
+        // se reporta de inmediato. Reintentar es seguro: un rows/add que
+        // fallo no agrego filas.
+        const ESPERAS_BLOQUE = [3000, 8000, 20000, 45000];
+        let addResp;
+        for (let intento = 0; ; intento++) {
+          try {
+            addResp = await fetch(wbTabla + "/rows/add", {
+              method: "POST", headers, body: JSON.stringify({ values: bloque }),
+            });
+          } catch (errRed) {
+            addResp = null; // falla de red: se trata igual que un 5xx
+            if (intento >= ESPERAS_BLOQUE.length) throw errRed;
+          }
+          const pasajero = !addResp || addResp.status === 429 || addResp.status >= 500;
+          if (!pasajero || intento >= ESPERAS_BLOQUE.length) break;
+          const espera = ESPERAS_BLOQUE[intento];
+          console.warn("Bloque " + bloqueNum + " de " + tabla + " fallo (" +
+            (addResp ? "HTTP " + addResp.status : "red") + "); reintento en " + (espera / 1000) + " s");
+          mostrarOverlay(true, "Escribiendo bloque " + bloqueNum + " de " + totalBloques +
+            "… Excel no respondio, reintento " + (intento + 1) + " de " + ESPERAS_BLOQUE.length);
+          await new Promise((r) => setTimeout(r, espera));
+        }
         if (!addResp.ok) throw await graphError(addResp, tabla, WORKBOOK_LISTAS_PATH);
       }
 
@@ -6676,7 +6700,7 @@
     }
 
 
-    // ---- Adaptador: paquetes de fuentes (PAQ_PEP_INT, PAQ_SANC_INT, PAQ_INHAB_INT) ----
+    // ---- Adaptador: paquetes de fuentes (PAQ_PEP_INT, PAQ_PEP_GOB_INT, PAQ_SANC_INT, PAQ_INHAB_INT) ----
     // Cada paquete junta MUCHAS fuentes chicas de otras jurisdicciones (un
     // parlamento, una lista nacional de sanciones, un registro de
     // inhabilitados...) en una sola lista de CAT_Listas, con una sola tabla y

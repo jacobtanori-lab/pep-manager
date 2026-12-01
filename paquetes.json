@@ -4,9 +4,14 @@
   "_licencia": "Regla decidida por el usuario el 30-nov-2026: una lista publicada por un gobierno, parlamento o regulador se trata como información pública espejable SALVO que sus términos lo prohíban expresamente. Por eso AfDB, ADB y EBRD NO entran aquí (sus términos restringen redistribuir; ver el encabezado de pep-tools/crear_tbl_bancos_mdb.ps1). Los términos de cada fuente de este archivo NO se revisaron uno por uno.",
   "paquetes": {
     "PAQ_PEP_INT": {
-      "nombre": "PEPs internacionales (parlamentos y gobiernos)",
+      "nombre": "PEPs internacionales (parlamentos)",
       "tipo": "pep",
-      "_nota": "Un match aquí es señal de PEP, no información adversa (igual que CIA_WL)."
+      "_nota": "Un match aquí es señal de PEP, no información adversa (igual que CIA_WL). Desde el 1-dic-2026 solo legisladores: los gobiernos y funcionarios van en PAQ_PEP_GOB_INT para que ninguna tabla crezca sin control (con 14,526 registros ya se escribía en 30 bloques)."
+    },
+    "PAQ_PEP_GOB_INT": {
+      "nombre": "PEPs internacionales (gobiernos y funcionarios)",
+      "tipo": "pep",
+      "_nota": "Un match aquí es señal de PEP, no información adversa. Altos cargos de gobiernos nacionales y locales de otros países (no legisladores). Se separó de PAQ_PEP_INT el 1-dic-2026."
     },
     "PAQ_SANC_INT": {
       "nombre": "Sanciones de otras jurisdicciones",
@@ -721,7 +726,7 @@
     },
     {
       "id": "us_plum_book",
-      "paquete": "PAQ_PEP_INT",
+      "paquete": "PAQ_PEP_GOB_INT",
       "titulo": "Plum Book: altos cargos del gobierno federal de EE. UU.",
       "pais": "Estados Unidos",
       "publicador": "U.S. Office of Personnel Management (PLUM Reporting)",
@@ -751,7 +756,7 @@
     },
     {
       "id": "za_mm_officials",
-      "paquete": "PAQ_PEP_INT",
+      "paquete": "PAQ_PEP_GOB_INT",
       "titulo": "Alcaldes y funcionarios municipales de Sudáfrica",
       "pais": "Sudáfrica",
       "publicador": "National Treasury of South Africa (Municipal Money)",
