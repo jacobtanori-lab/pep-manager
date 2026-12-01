@@ -34,7 +34,8 @@
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
- * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd y aaaa/m/d; con "fechas_excel"
+ * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd, aaaa/m/d y /Date(ms)/ de
+ *             .NET; con "fechas_excel"
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
  *             columnas tambien como "#A", "#B"...).
@@ -167,6 +168,9 @@
     if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
     m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(t);
     if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+    // Formato .NET/OData: "/Date(-56678400000)/" (milisegundos desde 1970, UTC).
+    m = /^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/.exec(t);
+    if (m) return new Date(Number(m[1])).toISOString().slice(0, 10);
     return "";
   }
 
