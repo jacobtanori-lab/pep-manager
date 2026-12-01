@@ -1,32 +1,12 @@
 {
-  "CH_SECO": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796164796,
-    "ultimo_error": "curl fallo en https://www.sesam.search.admin.ch/sesam-search-web/pages/downloadXmlGesamtliste.xhtml?lang=en&action=downloadXmlGesamtlisteAction"
-  },
-  "CA_SEMA": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796165925,
-    "ultimo_error": "curl fallo en https://www.international.gc.ca/world-monde/assets/office_docs/international_relations-relations_internationales/sanctions/sema-lmes.xml"
-  },
-  "PAQ:br_federal_senate": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796166662,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:ee_riigikogu": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796166662,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
   "PAQ:qa_nctc_sanctions": {
     "fallando_desde": "2026-12-01",
     "fallando_desde_ts": 1796166662,
     "ultimo_error": "Unexpected token '<', \"<html><hea\"... is not valid JSON"
   },
-  "ESP:CA_TERROR": {
+  "PAQ:pt_parliament": {
     "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796166956,
-    "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
+    "fallando_desde_ts": 1796167604,
+    "ultimo_error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
   }
 }
