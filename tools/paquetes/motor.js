@@ -34,6 +34,10 @@
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
+ * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
+ *             columnas tambien como "#A", "#B"...).
+ * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
+ *             la URL del archivo en esa pagina antes de bajarlo.
  * Red:        "ua" y "idioma" (cabecera Accept-Language) los aplica armar.js
  *             en el Action; el navegador no los manda.
  * Limpieza:   "quitar_del_nombre" es una expresion regular que se aplica a
@@ -157,7 +161,7 @@
     const t = limpiar(s);
     let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
     if (m) return m[1] + "-" + m[2] + "-" + m[3];
-    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+    m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/.exec(t);
     if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
     return "";
   }
@@ -291,6 +295,134 @@
     return raiz.hijos;
   }
 
+  // ---------------------------------------------------------------- XLSX
+
+  // Un .xlsx es un ZIP con XML adentro. Se lee sin bibliotecas para que este
+  // archivo siga corriendo igual en el Action y en el navegador: el ZIP se
+  // recorre a mano y lo comprimido se infla con DecompressionStream, que
+  // traen los navegadores y Node 18+.
+  //   hoja          nombre de la hoja (por defecto, la primera)
+  //   saltar_filas  filas antes del encabezado (titulos, fecha de corte...)
+  //   encabezado    false si no hay fila de encabezado util
+  // Cada fila queda como objeto con el texto de su encabezado como llave Y
+  // con la letra de columna precedida de # ("#A", "#B"...), para hojas cuyo
+  // encabezado viene combinado o desalineado (Dinamarca).
+  const u16 = (b, i) => b[i] | (b[i + 1] << 8);
+  const u32 = (b, i) => (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16)) + b[i + 3] * 16777216;
+
+  async function inflarRaw(datos) {
+    if (typeof DecompressionStream === "function") {
+      const flujo = new Blob([datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(flujo).arrayBuffer());
+    }
+    // eslint-disable-next-line no-undef
+    return new Uint8Array(require("zlib").inflateRawSync(datos));
+  }
+
+  function abrirZip(bytes) {
+    let fin = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (u32(bytes, i) === 0x06054b50) { fin = i; break; }
+    }
+    if (fin < 0) throw new Error("El archivo no es un XLSX (ZIP) valido.");
+    const n = u16(bytes, fin + 10);
+    let p = u32(bytes, fin + 16);
+    const entradas = {};
+    for (let k = 0; k < n; k++) {
+      if (u32(bytes, p) !== 0x02014b50) throw new Error("El directorio del XLSX esta danado.");
+      const ln = u16(bytes, p + 28), le = u16(bytes, p + 30), lc = u16(bytes, p + 32);
+      entradas[new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + ln))] =
+        { metodo: u16(bytes, p + 10), comp: u32(bytes, p + 20), local: u32(bytes, p + 42) };
+      p += 46 + ln + le + lc;
+    }
+    return async (nombre) => {
+      const e = entradas[nombre];
+      if (!e) return null;
+      const ini = e.local + 30 + u16(bytes, e.local + 26) + u16(bytes, e.local + 28);
+      const datos = bytes.subarray(ini, ini + e.comp);
+      if (e.metodo !== 0 && e.metodo !== 8) throw new Error("Compresion " + e.metodo + " no soportada en el XLSX.");
+      return new TextDecoder("utf-8").decode(e.metodo === 0 ? datos : await inflarRaw(datos));
+    };
+  }
+
+  // Texto de un <si> o un <is>: junta todos sus <t> (el texto con formato
+  // viene partido en varios). Las entidades las decodifica limpiar().
+  const textoDeT = (xml) => {
+    let s = "", m;
+    const re = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+    while ((m = re.exec(xml)) !== null) s += m[1];
+    return s;
+  };
+  const colDe = (ref) => (/^([A-Z]+)/.exec(ref || "") || [])[1] || "";
+
+  async function xlsxAObjetos(bytes, cfg) {
+    const leerParte = abrirZip(bytes);
+    const libro = await leerParte("xl/workbook.xml");
+    if (!libro) throw new Error("El XLSX no trae xl/workbook.xml.");
+    const rels = (await leerParte("xl/_rels/workbook.xml.rels")) || "";
+    const hojas = [];
+    libro.replace(/<sheet\b([^>]*)\/?>/g, (_, a) => {
+      const nom = (/\bname="([^"]*)"/.exec(a) || [])[1] || "";
+      const rid = (/\br:id="([^"]*)"/.exec(a) || /\bid="([^"]*)"/.exec(a) || [])[1] || "";
+      hojas.push({ nom, rid });
+      return "";
+    });
+    const elegida = cfg.hoja ? hojas.find((h) => limpiar(h.nom) === String(cfg.hoja)) : hojas[0];
+    if (!elegida) throw new Error("El XLSX no tiene la hoja '" + cfg.hoja + "' (tiene: " + hojas.map((h) => h.nom).join(", ") + ").");
+    const rel = new RegExp("<Relationship\\b[^>]*\\bId=\"" + elegida.rid + "\"[^>]*>").exec(rels);
+    let destino = rel ? (/\bTarget="([^"]*)"/.exec(rel[0]) || [])[1] : "worksheets/sheet1.xml";
+    destino = destino.startsWith("/") ? destino.slice(1) : "xl/" + destino;
+    const hojaXml = await leerParte(destino);
+    if (!hojaXml) throw new Error("No encontre la hoja " + destino + " dentro del XLSX.");
+
+    const compartidas = [];
+    const ss = await leerParte("xl/sharedStrings.xml");
+    if (ss) ss.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g, (_, x) => { compartidas.push(textoDeT(x)); return ""; });
+
+    const filas = [];
+    // Excel NO guarda las filas vacias: el numero de fila sale del atributo r,
+    // no de la posicion, o "saltar_filas" se comeria el encabezado (Uruguay
+    // tiene vacias la 2 y la 4).
+    // Ojo con <row r="2"/> vacia y autocerrada: sin la alternativa "\/>" se
+    // tragaria el contenido de la fila siguiente.
+    const reFila = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
+    const reCelda = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    const numFila = {};
+    let mf, previa = 0;
+    while ((mf = reFila.exec(hojaXml)) !== null) {
+      const fila = {};
+      const num = Number((/\br="(\d+)"/.exec(mf[1]) || [])[1]) || previa + 1;
+      previa = num;
+      mf = [mf[0], mf[2] || ""];
+      let mc;
+      reCelda.lastIndex = 0;
+      while ((mc = reCelda.exec(mf[1])) !== null) {
+        const atr = mc[1], dentro = mc[2] || "";
+        const col = colDe((/\br="([^"]*)"/.exec(atr) || [])[1]);
+        if (!col) continue;
+        const tipo = (/\bt="([^"]*)"/.exec(atr) || [])[1] || "";
+        const v = (/<v>([\s\S]*?)<\/v>/.exec(dentro) || [])[1];
+        let val;
+        if (tipo === "s") val = compartidas[Number(v)] || "";
+        else if (tipo === "inlineStr") val = textoDeT(dentro);
+        else val = v === undefined ? "" : v;
+        fila[col] = val;
+      }
+      numFila[filas.length] = num;
+      filas.push(fila);
+    }
+    const datos = filas.filter((_, i) => numFila[i] > (cfg.saltar_filas || 0));
+    if (!datos.length) throw new Error("La hoja del XLSX vino vacia.");
+    const conLetras = (f) => { const o = {}; Object.keys(f).forEach((c) => { o["#" + c] = f[c]; }); return o; };
+    if (cfg.encabezado === false) return datos.filter((f) => Object.keys(f).length).map(conLetras);
+    const enc = datos[0];
+    return datos.slice(1).filter((f) => Object.keys(f).length).map((f) => {
+      const o = conLetras(f);
+      Object.keys(enc).forEach((c) => { const h = limpiar(enc[c]); if (h) o[h] = f[c] === undefined ? "" : f[c]; });
+      return o;
+    });
+  }
+
   // ---------------------------------------------------------------- descarga
 
   function extraerRegistros(datos, cfg) {
@@ -311,14 +443,17 @@
   // devuelve los registros CRUDOS, aun sin mapear.
   // fetchFn(url) debe resolver a un Response de fetch.
   async function descargarFuente(cfg, fetchFn) {
-    const leer = async (url) => {
+    const bajar = async (url) => {
       const r = await fetchFn(url);
       if (!r.ok) {
         const e = new Error("HTTP " + r.status + " en " + url);
         e.status = r.status;
         throw e;
       }
-      let txt = new TextDecoder(cfg.codificacion || "utf-8").decode(await r.arrayBuffer());
+      return new Uint8Array(await r.arrayBuffer());
+    };
+    const leer = async (url, codificacion) => {
+      let txt = new TextDecoder(codificacion || cfg.codificacion || "utf-8").decode(await bajar(url));
       if (txt.charCodeAt(0) === 0xFEFF) txt = txt.slice(1);
       return txt;
     };
@@ -330,8 +465,27 @@
       return extraerRegistros(JSON.parse(txt), cfg);
     };
 
+    // Fuentes cuyo archivo cambia de nombre en cada publicacion (Lista_PEP_V69
+    // en Uruguay, /Media/<numero>/ en Dinamarca): "url_desde" dice en que
+    // pagina buscar el enlace y con que expresion regular reconocerlo (el
+    // primer grupo, si lo hay, es la URL). Asi no hay que editar paquetes.json
+    // cada vez que publican una version nueva.
+    let urlDatos = cfg.url;
+    if (cfg.url_desde) {
+      const pagina = cfg.url_desde.pagina || cfg.url;
+      const html = await leer(pagina, "utf-8");
+      const m = new RegExp(cfg.url_desde.patron, "i").exec(html);
+      if (!m) throw new Error("No encontre el enlace al archivo en " + pagina + " con el patron " + cfg.url_desde.patron);
+      urlDatos = new URL(limpiar(m[1] || m[0]).replace(/&amp;/g, "&"), pagina).toString();
+    }
+
+    if (formato === "xlsx") {
+      if (cfg.paginacion) throw new Error("La paginacion no se soporta en fuentes XLSX.");
+      return { crudos: await xlsxAObjetos(await bajar(urlDatos), cfg), paginas: 1, url: urlDatos };
+    }
+
     const pag = cfg.paginacion;
-    if (!pag) return { crudos: interpretar(await leer(cfg.url)), paginas: 1 };
+    if (!pag) return { crudos: interpretar(await leer(urlDatos)), paginas: 1, url: urlDatos };
     if (formato !== "json") throw new Error("La paginacion solo se soporta en fuentes JSON.");
 
     const tope = pag.max || 100;
@@ -493,11 +647,16 @@
     if (cfg.paquete && paquetes && !paquetes[cfg.paquete]) err.push("el paquete '" + cfg.paquete + "' no esta declarado");
     if (cfg.url) { try { new URL(cfg.url); } catch (_) { err.push("'url' no es una URL valida"); } }
     if (cfg.paginacion && !["pagina", "salto"].includes(cfg.paginacion.modo)) err.push("paginacion.modo debe ser 'pagina' o 'salto'");
+    if (cfg.url_desde) {
+      if (!cfg.url_desde.patron) err.push("url_desde necesita 'patron'");
+      else { try { new RegExp(cfg.url_desde.patron); } catch (_) { err.push("url_desde.patron no es una expresion regular valida"); } }
+    }
+    if (cfg.formato && !["json", "csv", "xml", "xlsx"].includes(String(cfg.formato).toLowerCase())) err.push("formato debe ser json, csv, xml o xlsx");
     return err;
   }
 
   return {
-    valores, nodo, plantilla, fechaISO, limpiar, parseCSV, csvAObjetos, xmlAObjeto,
+    valores, nodo, plantilla, fechaISO, limpiar, parseCSV, csvAObjetos, xmlAObjeto, xlsxAObjetos,
     extraerRegistros, descargarFuente, mapearFuente, validarFuente,
   };
 });
