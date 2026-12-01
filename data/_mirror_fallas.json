@@ -1,12 +1,1 @@
-{
-  "PAQ:qa_nctc_sanctions": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796166662,
-    "ultimo_error": "Unexpected token '<', \"<html><hea\"... is not valid JSON"
-  },
-  "PAQ:pt_parliament": {
-    "fallando_desde": "2026-12-01",
-    "fallando_desde_ts": 1796167604,
-    "ultimo_error": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
-  }
-}
+{}
