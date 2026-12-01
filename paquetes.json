@@ -1278,6 +1278,27 @@
       "notas": ["Partido: {rattachement_abrv}"]
     },
     {
+      "id": "pt_parliament",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Asamblea de la República de Portugal",
+      "pais": "Portugal",
+      "publicador": "Assembleia da República (dados abertos)",
+      "opensanctions": "pt_parliament",
+      "_nota": "Registro biográfico de la XVII legislatura en JSON (340: los 230 escaños más los suplentes que han ocupado el lugar en el periodo; siguen siendo PEP). El enlace al archivo lleva un parámetro cifrado, así que se busca en la página de datos abiertos que encontró el usuario el 1-dic-2026. CAMBIAR el patrón (XVII) con la siguiente legislatura.",
+      "url": "https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx?t=57465a4a5353424d5a576470633278686448567959513d3d&Path=GNus43fMJ9b4Ep5lw%2fZsj%2fxQONw%2bjV7SSD%2fw9Lgv%2bvavfaeu%2bwcgSvryCDhTE5SJxLs84fCdOBSlqOqz3NZdvo6KbuGTQyyTuS%2bgIluO50TPOfc8V1xpfZJoCToq7UkhVs4QJpi%2fqFdic%2fdRyr65tr6AeVs501w4D4yvY0UMI0wF3TYMyntiAouxySn3LSG75QlMPiXfUoF9zCSRJFT6bPNJyawju6UFJ%2fBtB2jNe5jBbSfBuvMHWmCEx5EyZIfIu%2fvoPpHzSeNfFNuUKrLRrLrMZ9b0XkSSSCjHgmJWqcRT9J1JOBLG%2bpf8yvd%2fUIU7B0om%2fFitKo2ESi3AuJ66FBriJmbTML9duWlaE933n6Q%3d",
+      "url_desde": { "patron": "\"(https://app\\.parlamento\\.pt/webutils/docs/doc\\.txt\\?path=[^\"]*RegistoBiograficoXVII_json\\.txt[^\"]*)\"" },
+      "url_pagina": "https://www.parlamento.pt/DeputadoGP/Paginas/Deputadoslista.aspx",
+      "formato": "json",
+      "minimo": 230,
+      "nombre": ["{CadNomeCompleto}", "{CadDeputadoLegis.DepNomeParlamentar}"],
+      "alias": ["{CadDeputadoLegis.DepNomeParlamentar}"],
+      "tipo_sujeto": "Persona",
+      "motivo": "Diputado(a) de la Asamblea de la República (XVII legislatura) por {CadDeputadoLegis.CeDes}",
+      "fecha_nacimiento": "{CadDtNascimento}",
+      "id_original": "{CadId}",
+      "notas": ["Partido: {CadDeputadoLegis.ParDes}", "Profesión: {CadProfissao}"]
+    },
+    {
       "id": "us_fed_enforcements",
       "paquete": "PAQ_INHAB_INT",
       "titulo": "Reserva Federal de EE. UU., personas prohibidas en la banca",
