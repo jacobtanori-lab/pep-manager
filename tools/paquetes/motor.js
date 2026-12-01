@@ -34,6 +34,8 @@
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
+ * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd y aaaa/m/d; con "fechas_excel"
+ *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
  *             columnas tambien como "#A", "#B"...).
  * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
@@ -163,7 +165,19 @@
     if (m) return m[1] + "-" + m[2] + "-" + m[3];
     m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/.exec(t);
     if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(t);
+    if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
     return "";
+  }
+
+  // Excel guarda las fechas como numero de dias desde el 30-dic-1899. Solo se
+  // convierten si la fuente declara "fechas_excel": un "1979" suelto (Suecia
+  // publica solo el año) NO debe volverse 1905.
+  function fechaExcel(s) {
+    const t = limpiar(s);
+    if (!/^\d{4,5}(\.\d+)?$/.test(t)) return fechaISO(t);
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000);
+    return d.toISOString().slice(0, 10);
   }
 
   // ---------------------------------------------------------------- CSV
@@ -599,7 +613,8 @@
           .map(limpiar)
       ).filter((a) => a.toLowerCase() !== nombre.toLowerCase());
 
-      const fin = fechaISO(P(obj, cfg.fecha_fin));
+      const aFecha = cfg.fechas_excel ? fechaExcel : fechaISO;
+      const fin = aFecha(P(obj, cfg.fecha_fin));
       const vencida = !!fin && fin < hoy;
       const idOrig = P(obj, cfg.id_original);
       let rid = cfg.id + ":" + (idOrig || String(n + 1));
@@ -624,12 +639,12 @@
         nombre_principal: nombre,
         alias: alias.join("; "),
         nacionalidad: P(obj, cfg.nacionalidad) || (esPEP ? (cfg.pais || "") : ""),
-        fecha_nacimiento: fechaISO(nacRaw) || nacRaw,
+        fecha_nacimiento: aFecha(nacRaw) || nacRaw,
         id_original: idOrig,
         // El aviso va al inicio porque programa_motivo SI es columna visible del
         // buscador (estatus no lo es). Ver parseSECO/parseAFDB en index.html.
         programa_motivo: (vencida ? "VENCIDO · " : "") + [motivo, contexto].filter(Boolean).join(" · "),
-        fecha_fuente: fechaISO(P(obj, cfg.fecha_fuente)),
+        fecha_fuente: aFecha(P(obj, cfg.fecha_fuente)),
         estatus: vencida ? "Histórico" : "Activo",
         notas: notas,
       });
@@ -656,7 +671,7 @@
   }
 
   return {
-    valores, nodo, plantilla, fechaISO, limpiar, parseCSV, csvAObjetos, xmlAObjeto, xlsxAObjetos,
+    valores, nodo, plantilla, fechaISO, fechaExcel, limpiar, parseCSV, csvAObjetos, xmlAObjeto, xlsxAObjetos,
     extraerRegistros, descargarFuente, mapearFuente, validarFuente,
   };
 });
