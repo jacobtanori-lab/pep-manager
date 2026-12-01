@@ -482,16 +482,30 @@
       return new Uint8Array(await r.arrayBuffer());
     };
     const leer = async (url, codificacion) => {
+      urlLeida = url;
       let txt = new TextDecoder(codificacion || cfg.codificacion || "utf-8").decode(await bajar(url));
       if (txt.charCodeAt(0) === 0xFEFF) txt = txt.slice(1);
       return txt;
     };
     const formato = (cfg.formato || "json").toLowerCase();
     const esCSV = formato === "csv";
+    // Si llega una pagina HTML donde se esperaba JSON (portal caido, bloqueo,
+    // pagina de error), el mensaje de JSON.parse no dice nada util: se
+    // anota de que URL vino y el titulo de la pagina, para diagnosticar desde
+    // _mirror_fallas.json sin acceso a los logs del Action.
+    let urlLeida = "";
     const interpretar = (txt) => {
       if (esCSV) return csvAObjetos(txt, cfg);
       if (formato === "xml") return extraerRegistros(xmlAObjeto(txt), cfg);
-      return extraerRegistros(JSON.parse(txt), cfg);
+      let datos;
+      try { datos = JSON.parse(txt); } catch (e) {
+        const titulo = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(txt) || [])[1];
+        // El titulo va primero: _mirror_fallas.json recorta a 300 caracteres
+        // y hay URLs (Portugal) que por si solas pasan de 400.
+        throw new Error("No llego JSON" + (titulo ? " sino la pagina '" + limpiar(titulo).slice(0, 80) + "'" : "") +
+          " (empieza con '" + limpiar(txt.slice(0, 60)) + "') desde " + urlLeida);
+      }
+      return extraerRegistros(datos, cfg);
     };
 
     // Fuentes cuyo archivo cambia de nombre en cada publicacion (Lista_PEP_V69
