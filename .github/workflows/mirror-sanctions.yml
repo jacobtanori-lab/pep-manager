@@ -541,47 +541,69 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           for id in $ids; do
-            # Espejos que el paso de descarga NO baja: los MANUALES (los arma
-            # una persona raspando el sitio) y los RASPADOS (los arma
-            # tools/espejos/armar.js). En ninguno hay falla de descarga que
-            # mirar, porque nunca se intenta una: la recencia la da el campo
-            # `captured` del propio archivo.
             manual=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .manual // false' sanctions-sources.json)
             generado=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .generado // false' sanctions-sources.json)
-            if [ "$manual" = "true" ] || [ "$generado" = "true" ]; then
-              archivo=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .file // empty' sanctions-sources.json)
+            archivo=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .file // empty' sanctions-sources.json)
+            cap=""
+            if [ -n "$archivo" ] && [ -f "data/$archivo.gz" ]; then
+              cap=$(gzip -dc "data/$archivo.gz" 2>/dev/null | jq -r '.captured // empty' 2>/dev/null || true)
+            fi
+
+            # Espejos RASPADOS: los arma tools/espejos/armar.js, que anota sus
+            # fallas con la llave ESP:<id>. Se vigilan POR ESA FALLA, igual que
+            # las descargas, y NO por el campo `captured`.
+            #
+            # Por que no por captured: armar.js no reescribe el archivo cuando el
+            # contenido sale identico, para no generar commits diarios espurios.
+            # Entonces `captured` marca el ultimo CAMBIO DE CONTENIDO, no la
+            # ultima corrida buena, y una lista legitimamente estable
+            # (UK_PROSCRIBED no se mueve desde nov-2021) se pondria en rojo a los
+            # 30 dias mientras el Action la rearma todos los dias sin problema.
+            # Contenido estable no es espejo congelado. La falla si es la señal:
+            # si armar.js no puede escribirlo, deja el marcador y aqui se cuenta.
+            if [ "$generado" = "true" ]; then
+              desde=$(jq -r --arg k "ESP:$id" '.[$k].fallando_desde_ts // empty' "$ESTADO")
+              if [ -z "$desde" ]; then
+                echo "| $id | raspado, OK (contenido del ${cap:-?}) |" >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
+              fecha=$(jq -r --arg k "ESP:$id" '.[$k].fallando_desde // "?"' "$ESTADO")
+              err=$(jq -r --arg k "ESP:$id" '.[$k].ultimo_error // ""' "$ESTADO")
+              dias=$(( (AHORA - desde) / 86400 ))
+              if [ "$dias" -ge "$MAX_DIAS_SIN_EXITO" ]; then
+                echo "| $id | **RASPADO FALLANDO $dias d** (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$id lleva $dias dias sin que tools/espejos/armar.js pueda armarlo (falla desde $fecha). $err"
+                duros=$((duros + 1))
+              else
+                echo "| $id | raspado fallando $dias d (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::warning::$id no se pudo armar; lleva $dias dias fallando (tolerancia: $MAX_DIAS_SIN_EXITO d). $err"
+              fi
+              continue
+            fi
+
+            # Espejos MANUALES: aqui si manda `captured`, porque no hay proceso
+            # que pueda reportar una falla. Hoy solo USMARSHALS.
+            if [ "$manual" = "true" ]; then
               tope=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .max_dias_captura // empty' sanctions-sources.json)
               [ -n "$tope" ] || tope="$MAX_DIAS_CAPTURA"
-              if [ "$generado" = "true" ]; then
-                clase="raspado"
-                arreglo="Lo arma tools/espejos/armar.js: revisa los avisos del paso \"Espejos raspados\" de las ultimas corridas, porque lleva ese tiempo sin poder escribirlo."
-              else
-                clase="manual"
-                arreglo="Es espejo MANUAL: no se arregla reintentando, hay que volver a raspar el sitio desde un navegador."
-              fi
-
-              cap=""
-              if [ -n "$archivo" ] && [ -f "data/$archivo.gz" ]; then
-                cap=$(gzip -dc "data/$archivo.gz" 2>/dev/null | jq -r '.captured // empty' 2>/dev/null || true)
-              fi
               # date -u -d valida la fecha: si viene con basura, capts queda vacio.
               capts=""
               [ -n "$cap" ] && capts=$(date -u -d "$cap" +%s 2>/dev/null || true)
 
               if [ -z "$capts" ]; then
-                echo "| $id | $clase, **sin fecha de captura legible** |" >> "$GITHUB_STEP_SUMMARY"
-                echo "::error::$id es espejo $clase y no se pudo leer su fecha de captura (data/$archivo.gz, campo captured = '$cap'). Sin ese campo nadie se enterara de que se congelo."
+                echo "| $id | manual, **sin fecha de captura legible** |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$id es espejo manual y no se pudo leer su fecha de captura (data/$archivo.gz, campo captured = '$cap'). Sin ese campo nadie se enterara de que se congelo."
                 duros=$((duros + 1))
                 continue
               fi
 
               dias=$(( (AHORA - capts) / 86400 ))
               if [ "$dias" -ge "$tope" ]; then
-                echo "| $id | **CAPTURA DE HACE $dias d** ($cap) - espejo $clase |" >> "$GITHUB_STEP_SUMMARY"
-                echo "::error::$id lleva $dias dias desde su ultima captura ($cap; tolerancia $tope d). $arreglo"
+                echo "| $id | **CAPTURA DE HACE $dias d** ($cap) - refrescar A MANO |" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$id lleva $dias dias desde su ultima captura ($cap; tolerancia $tope d). Es espejo MANUAL: no se arregla reintentando, hay que volver a raspar el sitio desde un navegador."
                 duros=$((duros + 1))
               else
-                echo "| $id | $clase, capturado hace $dias d ($cap) |" >> "$GITHUB_STEP_SUMMARY"
+                echo "| $id | manual, capturado hace $dias d ($cap) |" >> "$GITHUB_STEP_SUMMARY"
               fi
               continue
             fi

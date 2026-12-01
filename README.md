@@ -113,11 +113,19 @@ Dos cosas que valen para las siete:
   secundario es que **"Actualizar ahora" en la app solo relee el archivo del
   repo**: no hay fuente a la que caer. El botón sirve para que el libro tome lo
   que el Action ya publicó, no para refrescar la fuente.
-- El paso de frescura las vigila **por el campo `captured`** del propio archivo,
-  no por fallas de descarga (nunca se intenta ninguna). Tolerancia
-  `MAX_DIAS_CAPTURA` = **30 días**, ajustable por lista con `max_dias_captura`.
-  Quien arme uno de estos archivos **tiene que escribir `captured`**: si falta,
-  el job se pone en rojo a propósito.
+- Cómo las vigila el paso de frescura **no es igual para las dos clases**, y la
+  diferencia importa:
+  - Las **raspadas** se juzgan por su falla `ESP:<id>`, con la misma tolerancia
+    que las descargas (`MAX_DIAS_SIN_EXITO`, 7 días). **No** por `captured`:
+    como el corredor no reescribe un archivo cuyo contenido no cambió,
+    `captured` marca el último *cambio de contenido*, no la última corrida
+    buena. Vigilarlas por ahí pondría en rojo a `UK_PROSCRIBED` —que no se
+    mueve desde nov-2021— mientras el Action la rearma todos los días sin
+    problema. Contenido estable no es espejo congelado.
+  - El **manual** sí se juzga por `captured` (`MAX_DIAS_CAPTURA`, 30 días,
+    ajustable con `max_dias_captura`), porque ahí no hay proceso que pueda
+    reportar una falla. Quien arme ese archivo **tiene que escribir
+    `captured`**: si falta, el job se pone en rojo a propósito.
 
 #### Paquetes: muchas fuentes chicas en una sola lista
 
