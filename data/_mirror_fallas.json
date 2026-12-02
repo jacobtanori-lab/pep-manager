@@ -3,5 +3,10 @@
     "fallando_desde": "2026-12-02",
     "fallando_desde_ts": 1796193432,
     "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://portal.moi.gov.qa/wps/portal/NCTC/sanctionlist/unifiedsanctionlist/!ut/p/z1/jY_BDoIwAEM_aXUbIMdByLa4iZgRcBeyk1mi6MH4_RL16qS3Jq9tSjwZiZ_DM57DI97mcFn8yeeTLimnilPT1l"
+  },
+  "PAQ:be_flemish_parliament": {
+    "fallando_desde": "2026-12-02",
+    "fallando_desde_ts": 1796228448,
+    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://ws.vlpar.be/e/opendata/vv/huidige"
   }
 }
