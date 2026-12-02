@@ -41,6 +41,9 @@
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
  *             columnas tambien como "#A", "#B"...).
  * ZIP:        "zip": nombre del archivo de adentro que se lee (con su formato).
+ * Pivote:     "pivote": { ruta, llave, valor } vuelve una lista de campos con
+ *             nombre en un atributo (<field name="Name">X</field>) en llaves
+ *             del registro. Los alias se separan con ";" o "|".
  * Repetidos:  "unico": plantilla; se queda la primera fila de cada valor.
  * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
  *             la URL del archivo en esa pagina antes de bajarlo.
@@ -146,7 +149,13 @@
     let a = obj;
     for (const p of String(ruta).split(".")) {
       if (a === null || a === undefined) return undefined;
-      a = a[p];
+      // "section[1]": un elemento de un arreglo (Malasia publica personas y
+      // grupos como dos <section> hermanas del mismo XML).
+      const mi = /^(.*)\[(-?\d+)\]$/.exec(p);
+      if (!mi) { a = a[p]; continue; }
+      const arr = [].concat(a[mi[1]] === undefined || a[mi[1]] === null ? [] : a[mi[1]]);
+      const i = Number(mi[2]) < 0 ? arr.length + Number(mi[2]) : Number(mi[2]);
+      a = arr[i];
     }
     return a;
   }
@@ -460,10 +469,28 @@
 
   function extraerRegistros(datos, cfg) {
     const v = nodo(datos, cfg.registros || "");
-    if (Array.isArray(v)) return v;
-    if (v && typeof v === "object" && cfg.registros) return [v];
+    if (Array.isArray(v)) return pivotear(v, cfg.pivote);
+    if (v && typeof v === "object" && cfg.registros) return pivotear([v], cfg.pivote);
     throw new Error("No encontre el arreglo de registros en '" + (cfg.registros || "(raiz)") +
       "'. Cambio el formato de la fuente?");
+  }
+
+  // Campos con nombre en un atributo: <field name="Name">X</field> (Malasia).
+  // "pivote": { "ruta": "field", "llave": "@name", "valor": "#text" } los
+  // vuelve llaves normales del registro; el nombre se limpia (los "&#10;" de
+  // adentro quedan como espacio: "(3) Name").
+  function pivotear(regs, pv) {
+    if (!pv) return regs;
+    return regs.map((r) => {
+      if (!r || typeof r !== "object") return r;
+      const o = Object.assign({}, r);
+      [].concat(nodo(r, pv.ruta) || []).forEach((c) => {
+        if (!c || typeof c !== "object") return;
+        const k = limpiar(c[pv.llave]);
+        if (k && !Object.prototype.hasOwnProperty.call(o, k)) o[k] = c[pv.valor] === undefined ? "" : c[pv.valor];
+      });
+      return o;
+    });
   }
 
   function conParam(url, param, valor) {
@@ -666,7 +693,8 @@
         [].concat(cfg.alias || [])
           .map((t) => P(obj, t, "; "))
           .join("; ")
-          .split(/\s*;\s*/)
+          // ";" y "|" separan alias (Malasia publica "A | B | C").
+          .split(/\s*[;|]\s*/)
           .map(limpiar)
       ).filter((a) => a.toLowerCase() !== nombre.toLowerCase());
 
