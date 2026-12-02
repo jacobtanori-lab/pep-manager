@@ -400,7 +400,7 @@
       "minimo": 80,
       "filtro": [{ "campo": "{Embargos}", "igual": "BE" }],
       "nombre": ["{Wholename}", "{Firstname} {Lastname}"],
-      "tipo_sujeto": { "campo": "{type}", "mapa": { "P": "Persona", "p": "Persona", "E": "Entidad", "e": "Entidad" }, "defecto": "Desconocido" },
+      "tipo_sujeto": { "campo": "{type}", "mapa": { "P": "Persona", "E": "Entidad" }, "defecto": "Desconocido" },
       "motivo": "Congelamiento nacional de Bélgica por terrorismo (lista del arrêté royal del 28-12-2006)",
       "nacionalidad": "{Birth country}",
       "id_original": "{Wholename}",

@@ -637,6 +637,12 @@
     if (typeof def === "string") return def;
     const v = plantilla(obj, def.campo, mapas);
     if (def.mapa && Object.prototype.hasOwnProperty.call(def.mapa, v)) return def.mapa[v];
+    // Sin distinguir mayusculas (Belgica marca 9 personas con "p"): asi el
+    // mapa no necesita "P" y "p", que PowerShell no acepta como llaves.
+    if (def.mapa && v) {
+      const k = Object.keys(def.mapa).find((x) => x.toLowerCase() === v.toLowerCase());
+      if (k !== undefined) return def.mapa[k];
+    }
     return def.defecto || "Desconocido";
   }
 
