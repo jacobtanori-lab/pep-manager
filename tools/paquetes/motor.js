@@ -47,7 +47,11 @@
  * Red:        "ua" y "idioma" (cabecera Accept-Language) los aplica armar.js
  *             en el Action; el navegador no los manda.
  * Limpieza:   "quitar_del_nombre" es una expresion regular que se aplica a
- *             todas las coincidencias (titulos al inicio y al final).
+ *             todas las coincidencias (titulos al inicio y al final);
+ *             "invertir_coma": true vuelve "Apellidos, Nombre" en
+ *             "Nombre Apellidos".
+ * Espejo manual: "archivo" (ruta en el repo) se lee en vez de bajar "url";
+ *             "capturado" y "max_dias" los vigila armar.js.
  */
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) module.exports = fabrica();
@@ -650,6 +654,12 @@
       }
       let nombre = primero(obj, cfg.nombre);
       if (reQuitar) nombre = limpiar(nombre.replace(reQuitar, ""));
+      // "Apellidos, Nombre" (Congreso de Espana) pasa a "Nombre Apellidos";
+      // solo si hay UNA coma, para no desarmar nombres con sufijos.
+      if (cfg.invertir_coma) {
+        const mc = /^([^,]+),\s*([^,]+)$/.exec(nombre);
+        if (mc) nombre = limpiar(mc[2] + " " + mc[1]);
+      }
       if (!nombre) { sinNombre++; return; }
 
       const alias = unicos(

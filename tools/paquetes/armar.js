@@ -122,7 +122,17 @@ async function principal() {
       const viejos = previo.items.filter((r) => r.lista_origen === origen);
       if (invalidas.has(f.id)) { viejos.forEach((r) => items.push(r)); continue; }
       try {
-        const { crudos, paginas } = await Motor.descargarFuente(f, (u) => traer(u, f));
+        // ESPEJO MANUAL: fuentes que bloquean a los clientes automaticos
+        // (Akamai en el Congreso y el Senado de Espana) y que el usuario baja
+        // desde su navegador. El archivo vive en el repo ("archivo", ruta
+        // relativa a la raiz) y se lee de ahi en vez de bajarse. "capturado"
+        // es la fecha en que se bajo: pasado "max_dias" (30 por defecto) la
+        // fuente se marca como falla para que el paso de frescura avise,
+        // pero sus registros se siguen usando.
+        const fetchFn = f.archivo
+          ? async () => new Response(fs.readFileSync(path.join(path.dirname(path.resolve(rutaCfg)), f.archivo)))
+          : (u) => traer(u, f);
+        const { crudos, paginas } = await Motor.descargarFuente(f, fetchFn);
         const m = Motor.mapearFuente(crudos, f, paq, info, HOY);
         const n = m.registros.length;
         const minimo = f.minimo || 1;
@@ -131,7 +141,13 @@ async function principal() {
           throw new Error("bajo de " + viejos.length + " a " + n + " registros; parece respuesta parcial");
         }
         m.registros.forEach((r) => items.push(r));
-        delete estado[clave];
+        const dias = f.archivo && f.capturado ? Math.floor((Date.parse(HOY) - Date.parse(f.capturado)) / 86400000) : 0;
+        if (f.archivo && (!f.capturado || dias > (f.max_dias || 30))) {
+          marcarFalla(estado, clave, "espejo MANUAL " + (f.capturado ? "con " + dias + " dias (capturado " + f.capturado + ")" : "sin fecha de captura") +
+            ": hay que volver a bajar " + f.archivo + " desde un navegador");
+        } else {
+          delete estado[clave];
+        }
         console.log("OK " + f.id + ": " + n + " registros (" + paginas + " pag., " + m.leidos + " leidos, " +
           m.filtrados + " filtrados, " + m.sinNombre + " sin nombre; antes " + viejos.length + ")");
         resumen.push([paq, f.id, "OK", n]);
