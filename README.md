@@ -134,9 +134,9 @@ sola lista de `CAT_Listas` —una tarjeta, una tabla, un espejo `data/PAQ_<X>.js
 que junta muchas fuentes chicas de otros países de la misma categoría, cada una leída
 de su **fuente original** (nunca de la descarga de OpenSanctions):
 
-| Paquete | Qué junta | Fuentes (al 30-nov-2026) |
+| Paquete | Qué junta | Fuentes (al 2-dic-2026) |
 |---|---|---|
-| `PAQ_PEP_INT` | PEPs: parlamentos y asambleas | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Comité Europeo de las Regiones, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá, Parlamento de Australia, Bulgaria, Dáil y Seanad de Irlanda, Nepal, DPD de Indonesia, Valonia, Madagascar, las dos cámaras de Uzbekistán, Noruega, Suecia, Parlamento Flamenco, Taiwán, Albania, Marruecos, Asamblea Federal de Suiza, Senado de Italia, Cámara de Luxemburgo, Asamblea de la República de Portugal, Bundestag y Asamblea Nacional de Francia (11,670) |
+| `PAQ_PEP_INT` | PEPs: parlamentos y asambleas | Panamá, Honduras, Bolivia, Paraguay, Senado de Argentina, Senado y Cámara de Brasil, Cámara de Diputados de Chile, Comunes y Lores del Reino Unido, Senado de Francia, Parlamento Europeo, Comité Europeo de las Regiones, Estonia, Israel, Corea del Sur, Hong Kong, Congo, Cámara y Senado de EE. UU., Comunes de Canadá, Parlamento de Australia, Bulgaria, Dáil y Seanad de Irlanda, Nepal, DPD de Indonesia, Valonia, Madagascar, las dos cámaras de Uzbekistán, Noruega, Suecia, Parlamento Flamenco, Taiwán, Albania, Marruecos, Asamblea Federal de Suiza, Senado de Italia, Cámara de Luxemburgo, Asamblea de la República de Portugal, Bundestag y Asamblea Nacional de Francia, Sejm de Polonia, Tweede Kamer de Países Bajos, Asamblea Nacional y Senado de Gabón, Congreso y Senado de España (13,245) |
 | `PAQ_PEP_GOB_INT` | PEPs: altos cargos de gobiernos, sin legisladores (separado de `PAQ_PEP_INT` el 1-dic-2026, cuando ese paquete llegó a 14,526 registros) | *Plum Book* (altos cargos federales de EE. UU.), alcaldes y funcionarios municipales de Sudáfrica, listas oficiales de PEP de Uruguay y Dinamarca, alcaldes y tenientes de alcalde de Luxemburgo, Consejo Federal de Suiza (13,165) |
 | `PAQ_SANC_INT` | Sanciones nacionales que no están en las listas grandes | Nigeria, Qatar, Lituania, congelamiento de activos de Japón, sanciones a Rusia de Nueva Zelanda, lista de terrorismo de Arabia Saudita, medidas del art. 118 de Polonia (6,367) |
 | `PAQ_INHAB_INT` | Inhabilitados en contratación pública y sector financiero | Banco Central do Brasil, Filipinas, Reserva Federal de EE. UU., mercado de valores de Turquía, "Lista Suja" de Brasil (2,046) |
@@ -147,6 +147,15 @@ inicio de `tools/paquetes/motor.js`; para probar una entrada antes de publicarla
 `tools/paquetes/probar.html`. Al hacer push de `paquetes.json`, el Action arma el
 paquete solo. Si una fuente falla, o de pronto trae menos de la mitad que antes, se
 conservan sus registros previos y la falla queda en la vigilancia de frescura.
+
+**Fuentes de paquete con espejo manual**: el Congreso y el Senado de España están
+detrás de Akamai y rechazan a cualquier cliente automático. Sus archivos de datos
+abiertos los baja una persona desde el navegador y se guardan en `data/manual/`; la
+entrada los declara con `"archivo"` (en vez de bajar `url`) y `"capturado"` (fecha de
+la descarga). Pasados `"max_dias"` (30 por defecto) la fuente se marca como falla
+en la vigilancia de frescura, pero sus registros se siguen usando. **Las Cortes se
+reconstituyen el 23-dic-2026**: ese día hay que volver a bajar los tres archivos y
+pasar el filtro del Senado a la XVI legislatura.
 
 **Los nombres de tabla y de columna deben coincidir exactamente** con lo que espera
 el código (aunque no importan mayúsculas/acentos en las columnas de este módulo,
