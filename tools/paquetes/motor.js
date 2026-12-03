@@ -29,7 +29,8 @@
  *             Si TODAS las marcas de una plantilla salen vacias, la plantilla
  *             entera vale "" (asi "Partido: " no aparece cuando no hay partido).
  *             |mapa traduce el valor con cfg.mapas[mapa] (codigos de cargo,
- *             tipos de sujeto...).
+ *             tipos de sujeto...). {ruta|antes:/} deja solo lo que va antes
+ *             del primer "/" (o del separador que se escriba tras "antes:").
  * Filtros:    "filtro": [{ "campo": "{ruta}", <condicion> }, ...], todas deben
  *             cumplirse. Condiciones: igual, distinto, en (lista), contiene
  *             (sin distinguir mayusculas), no_vacio.
@@ -43,7 +44,11 @@
  * ZIP:        "zip": nombre del archivo de adentro que se lee (con su formato).
  * Pivote:     "pivote": { ruta, llave, valor } vuelve una lista de campos con
  *             nombre en un atributo (<field name="Name">X</field>) en llaves
- *             del registro. Los alias se separan con ";" o "|".
+ *             del registro. Los alias se separan con ";" o "|", y ademas con
+ *             la expresion "alias_partir" si la fuente la declara.
+ * ODS:        "zip": "content.xml" + formato xml; "celdas_repetidas":
+ *             "table-cell" expande las celdas vacias comprimidas para que
+ *             las posiciones ("table-cell[3]") no se corran.
  * Repetidos:  "unico": plantilla; se queda la primera fila de cada valor.
  * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
  *             la URL del archivo en esa pagina antes de bajarlo.
@@ -167,7 +172,13 @@
     const salida = String(tpl).replace(RE_MARCA, (_, ruta, nombreMapa) => {
       marcas++;
       let vs = valores(obj, ruta.trim());
-      if (nombreMapa) {
+      // "{campo|antes:/}": solo lo que va antes del primer "/" (Republica
+      // Checa escribe "GUNĎAJEV/GUNDYAYEV/ГУНДЯЕВ": la primera variante es el
+      // nombre y el campo completo puede ir como alias).
+      const antes = nombreMapa && /^\s*antes:(.+)$/.exec(nombreMapa);
+      if (antes) {
+        vs = vs.map((v) => limpiar(v.split(antes[1])[0])).filter(Boolean);
+      } else if (nombreMapa) {
         const m = (mapas || {})[nombreMapa.trim()];
         if (!m) throw new Error("La plantilla usa el mapa '" + nombreMapa + "', que no existe en 'mapas'.");
         vs = vs.map((v) => (Object.prototype.hasOwnProperty.call(m, v) ? String(m[v]) : v)).filter(Boolean);
@@ -469,8 +480,9 @@
 
   function extraerRegistros(datos, cfg) {
     const v = nodo(datos, cfg.registros || "");
-    if (Array.isArray(v)) return pivotear(v, cfg.pivote);
-    if (v && typeof v === "object" && cfg.registros) return pivotear([v], cfg.pivote);
+    const prep = (regs) => expandirRepetidas(pivotear(regs, cfg.pivote), cfg.celdas_repetidas);
+    if (Array.isArray(v)) return prep(v);
+    if (v && typeof v === "object" && cfg.registros) return prep([v]);
     throw new Error("No encontre el arreglo de registros en '" + (cfg.registros || "(raiz)") +
       "'. Cambio el formato de la fuente?");
   }
@@ -479,6 +491,23 @@
   // "pivote": { "ruta": "field", "llave": "@name", "valor": "#text" } los
   // vuelve llaves normales del registro; el nombre se limpia (los "&#10;" de
   // adentro quedan como espacio: "(3) Name").
+  // Hojas ODS: las celdas vacias seguidas vienen como UNA con
+  // number-columns-repeated="2", y eso corre las posiciones. "celdas_repetidas":
+  // "table-cell" las expande (hasta 64; la ultima de cada fila repite 16,000
+  // veces solo para llenar la hoja).
+  function expandirRepetidas(regs, ruta) {
+    if (!ruta) return regs;
+    return regs.map((r) => {
+      if (!r || typeof r !== "object" || r[ruta] === undefined) return r;
+      const celdas = [];
+      [].concat(r[ruta]).forEach((c) => {
+        const n = Math.min(64, Number((c && c["@number-columns-repeated"]) || 1) || 1);
+        for (let i = 0; i < n; i++) celdas.push(c);
+      });
+      return Object.assign({}, r, { [ruta]: celdas });
+    });
+  }
+
   function pivotear(regs, pv) {
     if (!pv) return regs;
     return regs.map((r) => {
@@ -636,6 +665,9 @@
     if (!def) return "Desconocido";
     if (typeof def === "string") return def;
     const v = plantilla(obj, def.campo, mapas);
+    // { campo, lleno, vacio }: el tipo depende solo de si el campo trae algo
+    // (Republica Checa: las personas tienen nombre de pila, las entidades no).
+    if (def.lleno !== undefined || def.vacio !== undefined) return (v ? def.lleno : def.vacio) || def.defecto || "Desconocido";
     if (def.mapa && Object.prototype.hasOwnProperty.call(def.mapa, v)) return def.mapa[v];
     // Sin distinguir mayusculas (Belgica marca 9 personas con "p"): asi el
     // mapa no necesita "P" y "p", que PowerShell no acepta como llaves.
@@ -666,6 +698,7 @@
     // "g": un nombre puede traer titulos al inicio Y al final ("Dra. Ir. ENI
     // SUMARNI, M.Kes."); las expresiones ancladas con ^ o $ siguen igual.
     const reQuitar = cfg.quitar_del_nombre ? new RegExp(cfg.quitar_del_nombre, "gi") : null;
+    const reAliasPartir = cfg.alias_partir ? new RegExp(cfg.alias_partir, "i") : null;
     const esPEP = infoPaquete && infoPaquete.tipo === "pep";
     const contexto = cfg.titulo + (cfg.pais ? " (" + cfg.pais + ")" : "");
     const fuenteTxt = "Fuente: " + (cfg.publicador || cfg.titulo) + " — " + (cfg.url_pagina || cfg.url);
@@ -701,6 +734,9 @@
           .join("; ")
           // ";" y "|" separan alias (Malasia publica "A | B | C").
           .split(/\s*[;|]\s*/)
+          // "alias_partir": otra expresion que separa alias dentro de una
+          // celda (Kenia los numera: "1. JAY 2. KITETE").
+          .flatMap((a) => (reAliasPartir ? a.split(reAliasPartir) : [a]))
           .map(limpiar)
       ).filter((a) => a.toLowerCase() !== nombre.toLowerCase());
 
