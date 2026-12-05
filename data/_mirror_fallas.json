@@ -1,7 +1,7 @@
 {
-  "PAQ:qa_nctc_sanctions": {
-    "fallando_desde": "2026-12-02",
-    "fallando_desde_ts": 1796193432,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  "PAQ:pt_parliament": {
+    "fallando_desde": "2026-12-05",
+    "fallando_desde_ts": 1796492885,
+    "ultimo_error": "trajo 0 registros; el minimo configurado es 230"
   }
 }
