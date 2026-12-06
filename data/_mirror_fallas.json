@@ -3,5 +3,10 @@
     "fallando_desde": "2026-12-05",
     "fallando_desde_ts": 1796492885,
     "ultimo_error": "trajo 0 registros; el minimo configurado es 230"
+  },
+  "PAQ:qa_nctc_sanctions": {
+    "fallando_desde": "2026-12-06",
+    "fallando_desde_ts": 1796579031,
+    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://portal.moi.gov.qa/wps/portal/NCTC/sanctionlist/unifiedsanctionlist/!ut/p/z1/jY_BDoIwAEM_aXUbIMdByLa4iZgRcBeyk1mi6MH4_RL16qS3Jq9tSjwZiZ_DM57DI97mcFn8yeeTLimnilPT1l"
   }
 }
