@@ -32,12 +32,15 @@
  *             |mapa traduce el valor con cfg.mapas[mapa] (codigos de cargo,
  *             tipos de sujeto...). {ruta|antes:/} deja solo lo que va antes
  *             del primer "/" (o del separador que se escriba tras "antes:").
+ *             {ruta|re:expresion} deja lo que captura el primer grupo de la
+ *             expresion regular (sin llaves); sirve para fichas en texto libre.
+ *             En "registros", "*" junta los arreglos de un objeto agrupado.
  * Filtros:    "filtro": [{ "campo": "{ruta}", <condicion> }, ...], todas deben
  *             cumplirse. Condiciones: igual, distinto, en (lista), contiene
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
- * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd y /Date(ms)/ de
+ * Fechas:     dd/mm/aaaa, dd.mm.aaaa, dd-mm-aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd y /Date(ms)/ de
  *             .NET; con "fechas_excel"
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
@@ -164,6 +167,12 @@
       if (a === null || a === undefined) return undefined;
       // "section[1]": un elemento de un arreglo (Malasia publica personas y
       // grupos como dos <section> hermanas del mismo XML).
+      // "*": junta los valores de un objeto (Armenia agrupa a sus diputados en
+      // un objeto por letra inicial: { "A": [...], "B": [...] }).
+      if (p === "*") {
+        a = (typeof a === "object") ? Object.values(a).reduce((t, v) => t.concat(v), []) : undefined;
+        continue;
+      }
       const mi = /^(.*)\[(-?\d+)\]$/.exec(p);
       if (!mi) { a = a[p]; continue; }
       const arr = [].concat(a[mi[1]] === undefined || a[mi[1]] === null ? [] : a[mi[1]]);
@@ -184,8 +193,15 @@
       // Checa escribe "GUNĎAJEV/GUNDYAYEV/ГУНДЯЕВ": la primera variante es el
       // nombre y el campo completo puede ir como alias).
       const antes = nombreMapa && /^\s*antes:(.+)$/.exec(nombreMapa);
+      // "{campo|re:Partido:\s*([^<]+)}": lo que captura la expresion (el primer
+      // grupo, o todo si no hay grupo). Para fichas que solo traen texto libre o
+      // HTML, como las de Angola. La expresion no puede llevar llaves.
+      const re = !antes && nombreMapa && /^\s*re:([\s\S]+)$/.exec(nombreMapa);
       if (antes) {
         vs = vs.map((v) => limpiar(v.split(antes[1])[0])).filter(Boolean);
+      } else if (re) {
+        const rx = new RegExp(re[1], "i");
+        vs = vs.map((v) => { const m = rx.exec(v); return m ? limpiar(m[1] !== undefined ? m[1] : m[0]) : ""; }).filter(Boolean);
       } else if (nombreMapa) {
         const m = (mapas || {})[nombreMapa.trim()];
         if (!m) throw new Error("La plantilla usa el mapa '" + nombreMapa + "', que no existe en 'mapas'.");
@@ -207,7 +223,7 @@
     const t = limpiar(s);
     let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
     if (m) return m[1] + "-" + m[2] + "-" + m[3];
-    m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/.exec(t);
+    m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(t);
     if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
     m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(t);
     if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");

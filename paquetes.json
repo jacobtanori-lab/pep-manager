@@ -660,6 +660,98 @@
       ]
     },
     {
+      "id": "id_dttot_nacional",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "DTTOT de Indonesia (designaciones nacionales)",
+      "pais": "Indonesia",
+      "publicador": "PPATK (ppatk.go.id)",
+      "opensanctions": "id_dttot",
+      "_nota": "Lista de sospechosos de terrorismo y organizaciones terroristas (DTTOT) que publica el PPATK en XLSX; el archivo cambia de nombre en cada actualización, así que se busca su enlace en la página. Trae 527 registros, pero la mayoría viene de la ONU, que ya está en la base: el código Densus dice el origen (segunda letra D = designación de Indonesia, L = lista de la ONU), y se toman solo IDD, IDQ, EDD y EDQ. La columna Deskripsi trae números de identidad y teléfonos y NO se toma; tampoco el domicilio. Los alias vienen en el nombre separados por 'alias'.",
+      "url": "https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html",
+      "url_desde": {
+        "patron": "href=\"(https://ppatk\\.go\\.id/backend/assets/uploads/[0-9]+\\.xlsx)\""
+      },
+      "url_pagina": "https://www.ppatk.go.id/dalam_negeri/read/1400/daftar-terduga-teroris-dan-organisasi-teroris-dttot.html",
+      "formato": "xlsx",
+      "fechas_excel": true,
+      "minimo": 50,
+      "filtro": [
+        {
+          "campo": "{Kode Densus|antes:-}",
+          "en": [
+            "IDD",
+            "IDQ",
+            "EDD",
+            "EDQ"
+          ]
+        }
+      ],
+      "nombre": [
+        "{Nama|re:^(.*?)(?:\\s+alias\\s|;|$)}"
+      ],
+      "alias": [
+        "{Nama}"
+      ],
+      "alias_partir": "\\s+alias\\s+",
+      "tipo_sujeto": {
+        "campo": "{Terduga}",
+        "mapa": {
+          "Orang": "Persona",
+          "Korporasi": "Entidad"
+        },
+        "defecto": "Desconocido"
+      },
+      "motivo": "Designación nacional de terrorismo de Indonesia (DTTOT)",
+      "fecha_nacimiento": "{Tanggal Lahir|antes: atau}",
+      "id_original": "{Kode Densus}",
+      "notas": [
+        "Lugar de nacimiento: {Tempat Lahir}",
+        "Nacionalidad u origen: {WN/Asal Negara}"
+      ]
+    },
+    {
+      "id": "tn_cnlct_nacional",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista nacional de terrorismo de Túnez (CNLCT)",
+      "pais": "Túnez",
+      "publicador": "Commission Nationale de Lutte contre le Terrorisme (cnlct.tn)",
+      "opensanctions": "tn_cnlct",
+      "_nota": "Lista nacional de personas y organizaciones vinculadas a delitos terroristas, en XLSX en francés. La página enlaza también todas las actualizaciones viejas desde 2018; el primer enlace con 'fr' en el nombre es la lista completa vigente. La fila 1 es el título y la 2 el encabezado. La fecha de nacimiento viene junto con el lugar ('16/04/1972 à Tunis') y se toma solo la parte que es fecha. Las organizaciones (y una persona) traen el nombre completo en la columna B y la C vacía; se distinguen porque no tienen nacionalidad. La columna Divers trae números de cédula y nombres de la madre y NO se toma; tampoco el domicilio.",
+      "url": "https://www.cnlct.tn/fr/?page_id=1684",
+      "url_desde": {
+        "patron": "href=\"(https://www\\.cnlct\\.tn/+fr/wp-content/uploads/[0-9]{4}/[0-9]{2}/[^\"]*fr[^\"]*\\.xlsx)\""
+      },
+      "url_pagina": "https://www.cnlct.tn/fr/?page_id=1684",
+      "formato": "xlsx",
+      "saltar_filas": 1,
+      "fechas_excel": true,
+      "minimo": 100,
+      "filtro": [
+        {
+          "campo": "{#B}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#B} {#C}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{#F}",
+        "lleno": "Persona",
+        "vacio": "Entidad"
+      },
+      "motivo": "Lista nacional de terrorismo de Túnez (congelamiento de bienes)",
+      "fecha_nacimiento": "{#D|re:([0-9]+/[0-9]+/[0-9]+|^[0-9]+$)}",
+      "id_original": "{#B} {#C} {#D}",
+      "notas": [
+        "Nacimiento: {#D}",
+        "Nacionalidad: {#F}",
+        "Motivo de inclusión: {#G}",
+        "Decisión: {#H}",
+        "Última modificación: {#I}"
+      ]
+    },
+    {
       "id": "br_bcb_disqualified_persons",
       "paquete": "PAQ_INHAB_INT",
       "titulo": "Banco Central do Brasil, inhabilitados para cargos de administración",
@@ -2050,6 +2142,90 @@
         "Circunscripción: {constituency}",
         "Distrito (dzongkhag): {dzongkhag}",
         "Periodo: {start}-{end}"
+      ]
+    },
+    {
+      "id": "am_national_assembly",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Asamblea Nacional de Armenia",
+      "pais": "Armenia",
+      "publicador": "National Assembly of the Republic of Armenia (parliament.am)",
+      "opensanctions": "am_national_assembly",
+      "_nota": "API del sitio de la Asamblea Nacional de Armenia. convocationId=9 es la 9.ª legislatura, la vigente; cuando se elija la siguiente hay que cambiarlo en la URL. Con limit=500 llega toda la legislatura en una llamada. Los diputados vienen en un objeto agrupado por la inicial del apellido (de ahí el '*'); la mesa directiva viene aparte y va en am_national_assembly_mesa.",
+      "url": "https://www.parliament.am/api/v1/parliamentMembers/website/all/en?limit=500&offset=0&convocationId=9",
+      "url_pagina": "https://www.parliament.am/en/",
+      "formato": "json",
+      "registros": "parliamentMembers.*",
+      "minimo": 80,
+      "nombre": [
+        "{first_name} {last_name}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "Diputado(a) de la Asamblea Nacional (9.ª legislatura)",
+      "id_original": "{id}",
+      "notas": [
+        "Grupo parlamentario: {faction}",
+        "Patronímico: {patronymic}"
+      ]
+    },
+    {
+      "id": "am_national_assembly_mesa",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Asamblea Nacional de Armenia (mesa directiva)",
+      "pais": "Armenia",
+      "publicador": "National Assembly of the Republic of Armenia (parliament.am)",
+      "opensanctions": "am_national_assembly",
+      "_nota": "API del sitio de la Asamblea Nacional de Armenia. convocationId=9 es la 9.ª legislatura, la vigente; cuando se elija la siguiente hay que cambiarlo en la URL. Con limit=500 llega toda la legislatura en una llamada. Esta entrada toma al presidente y los vicepresidentes, que la API pone en un campo aparte y no repite en la lista de diputados.",
+      "url": "https://www.parliament.am/api/v1/parliamentMembers/website/all/en?limit=500&offset=0&convocationId=9",
+      "url_pagina": "https://www.parliament.am/en/",
+      "formato": "json",
+      "registros": "parliamentMembersDeputyPosition",
+      "minimo": 2,
+      "nombre": [
+        "{first_name} {last_name}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{deputyPositions|cargo}",
+        "Miembro de la mesa directiva de la Asamblea Nacional"
+      ],
+      "id_original": "{id}",
+      "mapas": {
+        "cargo": {
+          "President of the National Assembly": "Presidente(a) de la Asamblea Nacional",
+          "Deputy Speaker of the National Assembly (with more votes)": "Vicepresidente(a) de la Asamblea Nacional",
+          "Deputy Speaker of the National Assembly (with fewer votes)": "Vicepresidente(a) de la Asamblea Nacional",
+          "Deputy Speaker of the National Assembly (from the opposition)": "Vicepresidente(a) de la Asamblea Nacional (de la oposición)"
+        }
+      },
+      "notas": [
+        "Grupo parlamentario: {faction}",
+        "Patronímico: {patronymic}"
+      ]
+    },
+    {
+      "id": "ao_national_assembly",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Asamblea Nacional de Angola",
+      "pais": "Angola",
+      "publicador": "Assembleia Nacional de Angola (parlamento.ao)",
+      "opensanctions": "ao_parliament",
+      "_nota": "API del portal de la Asamblea: una ficha por diputado de la V Legislatura (2022-2027), cuyo texto es HTML libre; la fecha de nacimiento, el partido y el círculo se extraen con 're:' y faltan cuando la ficha no los escribe con esa etiqueta. Trae también a quien suspendió o perdió el mandato (un caso de pérdida, en febrero de 2025): siguen siendo PEP recientes. El campo email NO se toma. Al instalarse la VI Legislatura hay que cambiar la URL.",
+      "url": "https://portaladmin.parlamento.ao/api/info/V_Legislatura1",
+      "url_pagina": "https://www.parlamento.ao/",
+      "formato": "json",
+      "registros": "data",
+      "minimo": 180,
+      "nombre": [
+        "{title}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "Diputado(a) de la Asamblea Nacional (V Legislatura, 2022-2027)",
+      "fecha_nacimiento": "{context|re:Data de Nascimento:\\s*(?:<[^>]*>\\s*)*([0-9]+[/.-][0-9]+[/.-][0-9]+)}",
+      "id_original": "{id}",
+      "notas": [
+        "Partido: {context|re:Partido:\\s*(?:<[^>]*>\\s*)*([^<]+)}",
+        "Círculo electoral: {context|re:Círculo Eleitoral:\\s*(?:<[^>]*>\\s*)*([^<]+)}"
       ]
     },
     {
