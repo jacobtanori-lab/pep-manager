@@ -8,5 +8,10 @@
     "fallando_desde": "2026-12-09",
     "fallando_desde_ts": 1796850835,
     "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
+  },
+  "PAQ:pl_sejm": {
+    "fallando_desde": "2026-12-09",
+    "fallando_desde_ts": 1796853196,
+    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://api.sejm.gov.pl/sejm/term10/MP"
   }
 }
