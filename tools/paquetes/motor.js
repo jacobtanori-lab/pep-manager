@@ -23,7 +23,8 @@
  * Rutas:      "a.b.c"; los arreglos se aplanan solos ("lists.reference" lee
  *             la referencia de cada elemento de lists); "*" recorre los
  *             valores de un objeto ("offenses.*"); "lista[-1]" toma solo el
- *             ultimo elemento y "lista[0]" el primero. Si un campo se llama
+ *             ultimo elemento y "lista[0]" el primero; "lista[campo=valor]"
+ *             solo los elementos con ese valor. Si un campo se llama
  *             literalmente "a.b", esa ruta lo lee directo.
  * Plantillas: texto con marcas {ruta} o {ruta|mapa}; "Partido: {Partido}".
  *             Si TODAS las marcas de una plantilla salen vacias, la plantilla
@@ -36,7 +37,7 @@
  *             (sin distinguir mayusculas), no_vacio.
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
- * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd, aaaa/m/d y /Date(ms)/ de
+ * Fechas:     dd/mm/aaaa, dd.mm.aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd y /Date(ms)/ de
  *             .NET; con "fechas_excel"
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
@@ -124,7 +125,11 @@
       // "NAME[-1]" toma solo el ultimo elemento (NAME[0], el primero): el
       // Bundestag guarda el historial de nombres y el vigente es el ultimo.
       const mi = /^(.*)\[(-?\d+)\]$/.exec(parteCruda);
-      const parte = mi ? mi[1] : (parteCruda.endsWith("[]") ? parteCruda.slice(0, -2) : parteCruda);
+      // "mandate[aktiv=true]": solo los elementos cuyo campo vale eso (el
+      // Parlamento de Austria trae TODOS los mandatos de cada persona, y el
+      // cargo vigente es el que tiene aktiv=true).
+      const mc = mi ? null : /^(.*)\[([^\]=]+)=([^\]]*)\]$/.exec(parteCruda);
+      const parte = mi ? mi[1] : mc ? mc[1] : (parteCruda.endsWith("[]") ? parteCruda.slice(0, -2) : parteCruda);
       const sig = [];
       for (const a of actuales) {
         if (a === null || a === undefined || typeof a !== "object") continue;
@@ -133,6 +138,9 @@
           const arr = [].concat(vs[0] === undefined || vs[0] === null ? [] : vs[0]);
           const i = Number(mi[2]) < 0 ? arr.length + Number(mi[2]) : Number(mi[2]);
           vs = (i >= 0 && i < arr.length) ? [arr[i]] : [];
+        } else if (mc) {
+          vs = [].concat(vs[0] === undefined || vs[0] === null ? [] : vs[0])
+            .filter((x) => x && typeof x === "object" && String(x[mc[2].trim()]) === mc[3].trim());
         }
         for (const v of vs) {
           if (Array.isArray(v)) v.forEach((x) => sig.push(x));
@@ -203,6 +211,9 @@
     if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
     m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(t);
     if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+    // aaaammdd pegado (Ucrania: "19790320"); solo si es una fecha plausible.
+    m = /^((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.exec(t);
+    if (m) return m[1] + "-" + m[2] + "-" + m[3];
     // Formato .NET/OData: "/Date(-56678400000)/" (milisegundos desde 1970, UTC).
     m = /^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/.exec(t);
     if (m) return new Date(Number(m[1])).toISOString().slice(0, 10);

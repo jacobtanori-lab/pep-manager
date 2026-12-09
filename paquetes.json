@@ -531,6 +531,135 @@
       "notas": ["Lugar de nacimiento: {Place of Birth}", "Ocupación: {Occupation}", "Resumen: {Narrative Summary}"]
     },
     {
+      "id": "ua_sfms_personas",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de terroristas de Ucrania: personas designadas por tribunales ucranianos",
+      "pais": "Ucrania",
+      "publicador": "Державна служба фінансового моніторингу (fiu.gov.ua)",
+      "opensanctions": "ua_sfms_blacklist",
+      "_nota": "XML oficial de la lista de personas vinculadas al terrorismo (1,017 registros). Casi toda es la lista de la ONU, que ya está en la base: se toman solo las designaciones ucranianas, la lista nacional de organizaciones terroristas (formaciones armadas de la 'DNR' y la 'LNR') y las sentencias de tribunales ucranianos. El nombre sale de la transliteración latina que el mismo archivo publica (type-aka NE); el nombre en cirílico va como alias. No se toman documentos ni domicilios. Personas y organizaciones van en dos entradas porque en las organizaciones el campo de nacimiento es la fecha de fundación, a veces escrita como mes en ucraniano.",
+      "url": "https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml",
+      "url_pagina": "https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv",
+      "formato": "xml",
+      "registros": "list-terror.acount-list",
+      "minimo": 1,
+      "filtro": [
+        {
+          "campo": "{program-entry}",
+          "en": [
+            "Перелік терористичних організацій (груп)",
+            "Рішення суду"
+          ]
+        },
+        {
+          "campo": "{type-entry}",
+          "igual": "2"
+        }
+      ],
+      "nombre": [
+        "{aka-list[type-aka=NE].aka-name2} {aka-list[type-aka=NE].aka-name3} {aka-list[type-aka=NE].aka-name1}",
+        "{aka-list[type-aka=N].aka-name2} {aka-list[type-aka=N].aka-name3} {aka-list[type-aka=N].aka-name1}"
+      ],
+      "alias": [
+        "{aka-list[type-aka=N].aka-name2} {aka-list[type-aka=N].aka-name3} {aka-list[type-aka=N].aka-name1}",
+        "{aka-list[type-aka=PE].aka-name1}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "{program-entry|programa}",
+      "fecha_nacimiento": "{date-of-birth-list}",
+      "fecha_fuente": "{date-entry}",
+      "id_original": "{number-entry}",
+      "mapas": {
+        "programa": {
+          "Перелік терористичних організацій (груп)": "Lista nacional de organizaciones terroristas de Ucrania",
+          "Рішення суду": "Designación por sentencia de un tribunal ucraniano (terrorismo)"
+        }
+      },
+      "notas": [
+        "Lugar de nacimiento: {place-of-birth-list}"
+      ]
+    },
+    {
+      "id": "ua_sfms_entidades",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de terroristas de Ucrania: organizaciones de la lista nacional",
+      "pais": "Ucrania",
+      "publicador": "Державна служба фінансового моніторингу (fiu.gov.ua)",
+      "opensanctions": "ua_sfms_blacklist",
+      "_nota": "Misma fuente que ua_sfms_personas (ver su nota), solo las organizaciones designadas por Ucrania. La fecha de fundación va en notas tal como la publica la fuente.",
+      "url": "https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml",
+      "url_pagina": "https://fiu.gov.ua/en/pages/dijalnist/protidija-terorizmu/perelik-teroristiv",
+      "formato": "xml",
+      "registros": "list-terror.acount-list",
+      "minimo": 10,
+      "filtro": [
+        {
+          "campo": "{program-entry}",
+          "en": [
+            "Перелік терористичних організацій (груп)",
+            "Рішення суду"
+          ]
+        },
+        {
+          "campo": "{type-entry}",
+          "igual": "1"
+        }
+      ],
+      "nombre": [
+        "{aka-list[type-aka=NE].aka-name2} {aka-list[type-aka=NE].aka-name3} {aka-list[type-aka=NE].aka-name1}",
+        "{aka-list[type-aka=N].aka-name2} {aka-list[type-aka=N].aka-name3} {aka-list[type-aka=N].aka-name1}"
+      ],
+      "alias": [
+        "{aka-list[type-aka=N].aka-name2} {aka-list[type-aka=N].aka-name3} {aka-list[type-aka=N].aka-name1}",
+        "{aka-list[type-aka=PE].aka-name1}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "motivo": "{program-entry|programa}",
+      "fecha_fuente": "{date-entry}",
+      "id_original": "{number-entry}",
+      "mapas": {
+        "programa": {
+          "Перелік терористичних організацій (груп)": "Lista nacional de organizaciones terroristas de Ucrania",
+          "Рішення суду": "Designación por sentencia de un tribunal ucraniano (terrorismo)"
+        }
+      },
+      "notas": [
+        "Fecha de fundación: {date-of-birth-list}",
+        "Lugar: {place-of-birth-list}"
+      ]
+    },
+    {
+      "id": "az_fiu_national",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista nacional de sanciones de Azerbaiyán",
+      "pais": "Azerbaiyán",
+      "publicador": "Maliyyə Monitorinqi Xidməti (hms.gov.az)",
+      "opensanctions": "az_fiu_sanctions",
+      "_nota": "Lista doméstica (ölkədaxili siyahı) del Servicio de Monitoreo Financiero, en XML con el formato de la lista consolidada de la ONU. El archivo cambia de nombre en cada versión, así que se busca su enlace en la página. Solo trae personas; la sección de entidades viene vacía. El nombre se arma con nombre y apellido; el patronímico va en notas y el nombre en azerí como alias.",
+      "url": "https://hms.gov.az/en/olkedaxili-siyahi",
+      "url_desde": {
+        "pagina": "https://hms.gov.az/en/olkedaxili-siyahi",
+        "patron": "href=\"(https://hms\\.gov\\.az/uploads/list/1/[0-9a-f]+\\.xml[^\"]*)\""
+      },
+      "url_pagina": "https://hms.gov.az/en/olkedaxili-siyahi",
+      "formato": "xml",
+      "registros": "CONSOLIDATED_LIST.INDIVIDUALS.INDIVIDUAL",
+      "minimo": 25,
+      "nombre": [
+        "{FIRST_NAME} {SECOND_NAME}"
+      ],
+      "alias": [
+        "{NAME_ORIGINAL_SCRIPT}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "Lista nacional de sanciones de Azerbaiyán (terrorismo y su financiamiento)",
+      "fecha_nacimiento": "{INDIVIDUAL_DATE_OF_BIRTH.DATE}",
+      "id_original": "{DATAID}",
+      "notas": [
+        "Patronímico: {THIRD_NAME}"
+      ]
+    },
+    {
       "id": "br_bcb_disqualified_persons",
       "paquete": "PAQ_INHAB_INT",
       "titulo": "Banco Central do Brasil, inhabilitados para cargos de administración",
@@ -1194,6 +1323,71 @@
       "notas": ["Partido: {PartyAbbreviation}"]
     },
     {
+      "id": "at_gobierno",
+      "paquete": "PAQ_PEP_GOB_INT",
+      "titulo": "Gobierno federal de Austria",
+      "pais": "Austria",
+      "publicador": "Parlamentsdirektion (parlament.gv.at)",
+      "opensanctions": "at_parlament",
+      "_nota": "Misma exportación que at_parlament, filtrada a quien tiene vigente un cargo de gobierno: presidente federal, canciller, vicecanciller, ministros, secretarios de Estado, defensores del pueblo y el comisario europeo. También trae a los gobernadores de estado (Landeshauptleute), pero SOLO a quien tiene ficha en el Parlamento (por un mandato federal pasado o por comparecer como miembro del gobierno): no es la lista completa de gobernadores, y los ministros sin ficha parlamentaria tampoco aparecen. Es un complemento, no el gabinete completo.",
+      "url": "https://www.parlament.gv.at/Filter/api/filter/data/409?1=1&showAll=true&export=true",
+      "url_pagina": "https://www.bundeskanzleramt.gv.at/bundeskanzleramt/die-bundesregierung.html",
+      "formato": "json",
+      "registros": "rows",
+      "minimo": 15,
+      "filtro": [
+        {
+          "campo": "{5.mandate_kompakt.mandate[aktiv=true].funktion|gobierno}",
+          "contiene": "gobierno"
+        }
+      ],
+      "nombre": [
+        "{5.zit}"
+      ],
+      "quitar_del_nombre": "^(?:\\S*[.)][a-z]{0,2}\\s+)+|,.*$",
+      "tipo_sujeto": "Persona",
+      "motivo": "{5.mandate_kompakt.mandate[aktiv=true].funktion|cargo}",
+      "id_original": "{5.uri}",
+      "mapas": {
+        "gobierno": {
+          "BP": "gobierno",
+          "BK": "gobierno",
+          "VK": "gobierno",
+          "BM": "gobierno",
+          "STS": "gobierno",
+          "LH": "gobierno",
+          "VA": "gobierno",
+          "EK": "gobierno"
+        },
+        "cargo": {
+          "NR": "Miembro del Consejo Nacional",
+          "BR": "Miembro del Consejo Federal (Bundesrat)",
+          "1PNR": "Presidente(a) del Consejo Nacional",
+          "2PNR": "Segundo(a) presidente(a) del Consejo Nacional",
+          "3PNR": "Tercer(a) presidente(a) del Consejo Nacional",
+          "PB": "Presidente(a) del Consejo Federal (Bundesrat)",
+          "SPB": "Vicepresidente(a) del Consejo Federal (Bundesrat)",
+          "ZON": "",
+          "ZOB": "",
+          "ZSN": "",
+          "ZSB": "",
+          "EP": "Miembro del Parlamento Europeo",
+          "BP": "Presidente(a) federal",
+          "BK": "Canciller federal",
+          "VK": "Vicecanciller(a)",
+          "BM": "Ministro(a) federal",
+          "STS": "Secretario(a) de Estado",
+          "LH": "Gobernador(a) de estado federado (Landeshauptmann/-frau)",
+          "VA": "Defensor(a) del pueblo (Volksanwaltschaft)",
+          "EK": "Comisario(a) europeo(a)"
+        }
+      },
+      "notas": [
+        "Cargo (en alemán): {5.mandate_kompakt.mandate[aktiv=true].funktion_text}",
+        "Partido: {5.frak}"
+      ]
+    },
+    {
       "id": "be_walloon_parliament",
       "paquete": "PAQ_PEP_INT",
       "titulo": "Parlamento de Valonia",
@@ -1723,6 +1917,140 @@
       "id_original": "{id}",
       "mapas": { "titular": { "83": "Senador(a) titular", "84": "Senador(a) suplente" } },
       "notas": ["Bancada: {bancada.nombre}", "Lugar de nacimiento: {lugar_nacimiento}"]
+    },
+    {
+      "id": "at_parlament",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Parlamento de Austria (Consejo Nacional y Consejo Federal)",
+      "pais": "Austria",
+      "publicador": "Parlamentsdirektion (parlament.gv.at)",
+      "opensanctions": "at_parlament",
+      "_nota": "Exportación JSON oficial del buscador de personas del Parlamento: trae a TODAS las personas desde 1918 (2,964), cada una con todos sus mandatos; un registro es un arreglo y la columna 5 es el objeto con los detalles. Se toman las que tienen vigente (aktiv=true) un mandato en el Consejo Nacional (NR) o el Consejo Federal (BR). La misma exportación trae al gobierno federal y a algunos gobernadores, que van en at_gobierno (PAQ_PEP_GOB_INT); los eurodiputados austriacos ya están en eu_meps. Los cargos internos (ordenadores y secretarios de cámara) se omiten en el motivo. El nombre sale de 'zit' sin títulos académicos.",
+      "url": "https://www.parlament.gv.at/Filter/api/filter/data/409?1=1&showAll=true&export=true",
+      "url_pagina": "https://www.parlament.gv.at/recherchieren/personen/",
+      "formato": "json",
+      "registros": "rows",
+      "minimo": 200,
+      "filtro": [
+        {
+          "campo": "{5.mandate_kompakt.mandate[aktiv=true].funktion|camara}",
+          "contiene": "parlamento"
+        }
+      ],
+      "nombre": [
+        "{5.zit}"
+      ],
+      "quitar_del_nombre": "^(?:\\S*[.)][a-z]{0,2}\\s+)+|,.*$",
+      "tipo_sujeto": "Persona",
+      "motivo": "{5.mandate_kompakt.mandate[aktiv=true].funktion|cargo}",
+      "id_original": "{5.uri}",
+      "mapas": {
+        "camara": {
+          "NR": "parlamento",
+          "BR": "parlamento"
+        },
+        "cargo": {
+          "NR": "Miembro del Consejo Nacional",
+          "BR": "Miembro del Consejo Federal (Bundesrat)",
+          "1PNR": "Presidente(a) del Consejo Nacional",
+          "2PNR": "Segundo(a) presidente(a) del Consejo Nacional",
+          "3PNR": "Tercer(a) presidente(a) del Consejo Nacional",
+          "PB": "Presidente(a) del Consejo Federal (Bundesrat)",
+          "SPB": "Vicepresidente(a) del Consejo Federal (Bundesrat)",
+          "ZON": "",
+          "ZOB": "",
+          "ZSN": "",
+          "ZSB": "",
+          "EP": "Miembro del Parlamento Europeo",
+          "BP": "Presidente(a) federal",
+          "BK": "Canciller federal",
+          "VK": "Vicecanciller(a)",
+          "BM": "Ministro(a) federal",
+          "STS": "Secretario(a) de Estado",
+          "LH": "Gobernador(a) de estado federado (Landeshauptmann/-frau)",
+          "VA": "Defensor(a) del pueblo (Volksanwaltschaft)",
+          "EK": "Comisario(a) europeo(a)"
+        }
+      },
+      "notas": [
+        "Partido: {5.frak}",
+        "Circunscripción: {5.wahlkreise}"
+      ]
+    },
+    {
+      "id": "bt_national_council",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Consejo Nacional de Bután",
+      "pais": "Bután",
+      "publicador": "Parliament of Bhutan (cms.parliament.gov.bt)",
+      "opensanctions": "bt_parliament",
+      "_nota": "API Strapi del Parlamento de Bután. La URL filtra la legislatura vigente (parliament-4, 2023-2028): cuando se instale la siguiente hay que cambiar el filtro. Los 5 'eminent members' los nombra el Rey. El campo description trae el correo de cada consejero y NO se toma.",
+      "url": "https://cms.parliament.gov.bt/api/nc-members?filters%5Bparliament%5D%5B%24eq%5D=parliament-4&pagination%5BpageSize%5D=100",
+      "url_pagina": "https://www.parliament.gov.bt/",
+      "formato": "json",
+      "registros": "data",
+      "minimo": 20,
+      "nombre": [
+        "{name}"
+      ],
+      "quitar_del_nombre": "^(?:(?:H\\.E\\.?|Hon\\.|Dasho|Lyonchhen|Lyonpo|Dr\\.)\\s+)+|\\s+La$",
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{designation|cargo}",
+        "Miembro del Consejo Nacional"
+      ],
+      "id_original": "{documentId}",
+      "mapas": {
+        "cargo": {
+          "member": "Miembro del Consejo Nacional",
+          "eminent-member": "Miembro eminente del Consejo Nacional (designado por el Rey)",
+          "chairperson": "Presidente(a) del Consejo Nacional",
+          "deputy-chairperson": "Vicepresidente(a) del Consejo Nacional"
+        }
+      },
+      "notas": [
+        "Distrito (dzongkhag): {dzongkhag}",
+        "Periodo: {start}-{end}"
+      ]
+    },
+    {
+      "id": "bt_national_assembly",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Asamblea Nacional de Bután",
+      "pais": "Bután",
+      "publicador": "Parliament of Bhutan (cms.parliament.gov.bt)",
+      "opensanctions": "bt_parliament",
+      "_nota": "Misma API que bt_national_council, legislatura vigente (parliament-4, 2023-2028). El primer ministro y los ministros son miembros de la Asamblea y vienen aquí con su cargo.",
+      "url": "https://cms.parliament.gov.bt/api/na-members?filters%5Bparliament%5D%5B%24eq%5D=parliament-4&pagination%5BpageSize%5D=100",
+      "url_pagina": "https://www.parliament.gov.bt/",
+      "formato": "json",
+      "registros": "data",
+      "minimo": 40,
+      "nombre": [
+        "{name}"
+      ],
+      "quitar_del_nombre": "^(?:(?:H\\.E\\.?|Hon\\.|Dasho|Lyonchhen|Lyonpo|Dr\\.)\\s+)+|\\s+La$",
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{designation|cargo}",
+        "Miembro de la Asamblea Nacional"
+      ],
+      "id_original": "{documentId}",
+      "mapas": {
+        "cargo": {
+          "member-of-parliament": "Miembro de la Asamblea Nacional",
+          "prime-minister": "Primer(a) ministro(a) y miembro de la Asamblea Nacional",
+          "minister": "Ministro(a) y miembro de la Asamblea Nacional",
+          "speaker": "Presidente(a) de la Asamblea Nacional",
+          "deputy-speaker": "Vicepresidente(a) de la Asamblea Nacional",
+          "leader-of-opposition": "Líder de la oposición en la Asamblea Nacional"
+        }
+      },
+      "notas": [
+        "Circunscripción: {constituency}",
+        "Distrito (dzongkhag): {dzongkhag}",
+        "Periodo: {start}-{end}"
+      ]
     },
     {
       "id": "us_fed_enforcements",
