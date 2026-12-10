@@ -11,3 +11,8 @@ data/*.tmp
 fotos_ine_revision/
 fotos_nombre_revision/
 fotos_ople_revision/
+
+# Pasada de consistencia de tbl_Personas: el volcado trae nombre, cargo y
+# fuente de las 64,977 personas. Este repo es PUBLICO y lo sirve Pages, asi
+# que esto NO se versiona nunca.
+consistencia/
