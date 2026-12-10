@@ -1,22 +1,12 @@
 {
-  "PAQ:eu_cor_members": {
-    "fallando_desde": "2026-12-09",
-    "fallando_desde_ts": 1796850584,
-    "ultimo_error": "fetch failed (ECONNREFUSED)"
+  "FR_TRESOR": {
+    "fallando_desde": "2026-12-10",
+    "fallando_desde_ts": 1796917833,
+    "ultimo_error": "curl fallo en https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json"
   },
-  "ESP:CA_TERROR": {
-    "fallando_desde": "2026-12-09",
-    "fallando_desde_ts": 1796850835,
-    "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
-  },
-  "PAQ:pl_sejm": {
-    "fallando_desde": "2026-12-09",
-    "fallando_desde_ts": 1796853196,
-    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://api.sejm.gov.pl/sejm/term10/MP"
-  },
-  "PAQ:ga_national_assembly": {
-    "fallando_desde": "2026-12-09",
-    "fallando_desde_ts": 1796860618,
-    "ultimo_error": "HTTP 500 en https://www.assemblee-nationale.ga/wp-json/wp/v2/depute?per_page=100&legislatures=30&page=1"
+  "PAQ:fi_eduskunta": {
+    "fallando_desde": "2026-12-10",
+    "fallando_desde_ts": 1796918590,
+    "ultimo_error": "HTTP 403 en https://avoindata.eduskunta.fi/api/v1/seating/"
   }
 }
