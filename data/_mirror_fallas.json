@@ -3,10 +3,5 @@
     "fallando_desde": "2026-12-10",
     "fallando_desde_ts": 1796917833,
     "ultimo_error": "curl fallo en https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json"
-  },
-  "PAQ:fi_eduskunta": {
-    "fallando_desde": "2026-12-10",
-    "fallando_desde_ts": 1796918590,
-    "ultimo_error": "HTTP 403 en https://avoindata.eduskunta.fi/api/v1/seating/"
   }
 }
