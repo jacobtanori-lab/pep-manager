@@ -2229,6 +2229,88 @@
       ]
     },
     {
+      "id": "kz_mazhilis",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Mazhilis de Kazajistán",
+      "pais": "Kazajistán",
+      "publicador": "Mazhilis del Parlamento de la República de Kazajistán (mazhilis.parlam.kz)",
+      "opensanctions": "kz_mazhilis",
+      "_nota": "API del sitio del Mazhilis (cámara baja). Sin la cabecera Accept-Language: en llega en kazajo, en cirílico; con ella los nombres vienen transliterados (dos diputados y una fracción siguen en cirílico). Solo trae a los diputados en funciones. NO se toman teléfono, correo, redes sociales ni la liga a la declaración patrimonial.",
+      "url": "https://mazhilis.parlam.kz/api/core/deputies/",
+      "idioma": "en",
+      "url_pagina": "https://mazhilis.parlam.kz/en",
+      "formato": "json",
+      "registros": "",
+      "minimo": 80,
+      "nombre": [
+        "{first_name} {last_name}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{position|cargo}",
+        "Diputado(a) del Mazhilis (Parlamento de Kazajistán)"
+      ],
+      "mapas": {
+        "cargo": {
+          "Chairman of Mazhilis": "Presidente(a) del Mazhilis (Parlamento de Kazajistán)",
+          "Deputy Chairman of the Mazhilis": "Vicepresidente(a) del Mazhilis (Parlamento de Kazajistán)",
+          "Chairman of the Committee": "Diputado(a) del Mazhilis y presidente(a) de comisión",
+          "Chairwoman of the Committee": "Diputado(a) del Mazhilis y presidente(a) de comisión",
+          "Secretary of the Committee": "",
+          "Member of the Committee": ""
+        }
+      },
+      "id_original": "{id}",
+      "notas": [
+        "Patronímico: {patronymic}",
+        "Grupo parlamentario: {party.name}",
+        "Región: {region.name}"
+      ]
+    },
+    {
+      "id": "fi_eduskunta",
+      "paquete": "PAQ_PEP_INT",
+      "titulo": "Eduskunta (Parlamento de Finlandia)",
+      "pais": "Finlandia",
+      "publicador": "Eduskunta (avoindata.eduskunta.fi)",
+      "opensanctions": "fi_eduskunta",
+      "_nota": "Datos abiertos del Eduskunta: la tabla de escaños ('seating') trae solo a los 200 diputados en funciones; la tabla MemberOfParliament trae el histórico completo con XML por persona y no hace falta. Marca a los diputados que además son ministros. El partido viene en siglas finlandesas.",
+      "url": "https://avoindata.eduskunta.fi/api/v1/seating/",
+      "url_pagina": "https://www.eduskunta.fi/EN/",
+      "formato": "json",
+      "registros": "",
+      "minimo": 180,
+      "nombre": [
+        "{firstname} {lastname}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{minister|ministro}",
+        "Diputado(a) del Eduskunta (Parlamento de Finlandia)"
+      ],
+      "mapas": {
+        "ministro": {
+          "true": "Diputado(a) del Eduskunta y ministro(a) del Gobierno de Finlandia",
+          "false": ""
+        },
+        "partido": {
+          "ps": "Partido de los Finlandeses (ps)",
+          "sd": "Partido Socialdemócrata (sd)",
+          "kok": "Coalición Nacional (kok)",
+          "kesk": "Partido del Centro (kesk)",
+          "vihr": "Liga Verde (vihr)",
+          "vas": "Alianza de la Izquierda (vas)",
+          "r": "Partido Popular Sueco (r)",
+          "kd": "Demócratas Cristianos (kd)",
+          "liik": "Movimiento Ahora (liik)"
+        }
+      },
+      "id_original": "{hetekaId}",
+      "notas": [
+        "Partido: {party|partido}"
+      ]
+    },
+    {
       "id": "us_fed_enforcements",
       "paquete": "PAQ_INHAB_INT",
       "titulo": "Reserva Federal de EE. UU., personas prohibidas en la banca",
@@ -2270,6 +2352,98 @@
       "fecha_fuente": "{kurulKararTarihi}",
       "id_original": "{id}",
       "notas": ["Emisora: {pay}", "Decisión del Consejo: {kurulKararNo}"]
+    },
+    {
+      "id": "eu_esma_sanciones",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Sanciones de supervisores financieros de la UE (registro de ESMA)",
+      "pais": "Unión Europea",
+      "publicador": "European Securities and Markets Authority (registers.esma.europa.eu)",
+      "opensanctions": "eu_esma_sanctions",
+      "_nota": "Registro de ESMA donde los supervisores nacionales reportan sus sanciones bajo MiFID, UCITS, MAR, EMIR y MAD (incluye las de la AMF de Francia, por eso esa no se integra aparte). Son multas y medidas administrativas, NO prohibiciones de operar: el motivo lo dice. De 1,347 sanciones, 479 vienen anónimas y se descartan. El nombre viene dentro de un enlace HTML. El texto de la resolución (sn_text) trae domicilios y números de registro y NO se toma. Se pide todo con rows=5000.",
+      "url": "https://registers.esma.europa.eu/solr/esma_registers_sanctions/select?q=*:*&rows=5000&wt=json&fl=id,sn_entityName,sn_entityLEI,sn_date,sn_ncaCodeFullName,sn_countryName,sn_natureFullName,sn_sanctionLegalFrameworkName",
+      "url_pagina": "https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_sanctions",
+      "formato": "json",
+      "registros": "response.docs",
+      "minimo": 600,
+      "filtro": [
+        {
+          "campo": "{sn_entityName|re:(?:<[^>]*>)*([^<]+)}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{sn_entityName|re:(?:<[^>]*>)*([^<]+)}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{sn_entityLEI}",
+        "lleno": "Entidad",
+        "vacio": "Desconocido"
+      },
+      "motivo": [
+        "Sanción administrativa de {sn_ncaCodeFullName} ({sn_sanctionLegalFrameworkName}); es una multa o medida, no una prohibición de operar",
+        "Sanción administrativa de un supervisor financiero de la UE"
+      ],
+      "fecha_fuente": "{sn_date}",
+      "id_original": "{id}",
+      "notas": [
+        "País del supervisor: {sn_countryName}",
+        "Tipo: {sn_natureFullName}",
+        "LEI: {sn_entityLEI}"
+      ]
+    },
+    {
+      "id": "us_occ_prohibiciones",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Prohibiciones de la OCC para trabajar en bancos (EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "Office of the Comptroller of the Currency (apps.occ.gov)",
+      "opensanctions": "us_occ_enfact",
+      "_nota": "Exportación en JSON del buscador de acciones de la OCC (6,074 acciones). Solo se toman las que inhabilitan a una PERSONA para trabajar en un banco: órdenes de prohibición, avisos de la sección 1829 (condena penal) y suspensiones por conducta criminal. Las multas y órdenes de cese contra bancos no se toman. Fechas en mm/dd/aaaa. Si la acción tiene fecha de término, el registro queda marcado como ya no vigente. No se toma la ciudad.",
+      "url": "https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum=&Category=&ItemsPerPage=10&Sort=",
+      "url_pagina": "https://apps.occ.gov/EASearch/",
+      "formato": "json",
+      "registros": "",
+      "max_time": 300,
+      "minimo": 800,
+      "fechas_mes_primero": true,
+      "filtro": [
+        {
+          "campo": "{TypeCode}",
+          "en": [
+            "Prohibition",
+            "1829",
+            "Suspension"
+          ]
+        },
+        {
+          "campo": "{Individual}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{Individual}"
+      ],
+      "invertir_coma": true,
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{TypeCode|tipo}"
+      ],
+      "mapas": {
+        "tipo": {
+          "1829": "Prohibición de trabajar en bancos de EE. UU. por condena penal (aviso de la OCC, sección 19 de la FDIA)",
+          "Prohibition": "Prohibición de participar en bancos de EE. UU. (orden de la OCC)",
+          "Suspension": "Suspensión para trabajar en bancos de EE. UU. por conducta criminal (orden de la OCC)"
+        }
+      },
+      "fecha_fuente": "{StartDate}",
+      "fecha_fin": "{TerminationDate}",
+      "id_original": "{StartDocuments} {Individual}",
+      "notas": [
+        "Banco: {Institution}",
+        "Expediente: {DocketNumber}",
+        "Asuntos: {SubjectMatters}"
+      ]
     },
     {
       "id": "br_slavery",

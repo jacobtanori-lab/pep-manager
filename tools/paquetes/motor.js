@@ -41,7 +41,7 @@
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
  * Fechas:     dd/mm/aaaa, dd.mm.aaaa, dd-mm-aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd y /Date(ms)/ de
- *             .NET; con "fechas_excel"
+ *             .NET; con "fechas_mes_primero", mm/dd/aaaa; con "fechas_excel"
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
  * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
  *             columnas tambien como "#A", "#B"...).
@@ -219,12 +219,16 @@
 
   // A ISO yyyy-mm-dd si se puede; "" si no. Acepta yyyy-mm-dd con o sin hora
   // y dd/mm/yyyy. Lo que no reconoce NO lo inventa.
-  function fechaISO(s) {
+  // mesPrimero: la fuente escribe mm/dd/aaaa (EE. UU.: la OCC); se declara con
+  // "fechas_mes_primero" porque 04/05/2020 no se puede adivinar.
+  function fechaISO(s, mesPrimero) {
     const t = limpiar(s);
     let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
     if (m) return m[1] + "-" + m[2] + "-" + m[3];
     m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(t);
-    if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    if (m) return mesPrimero
+      ? m[3] + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0")
+      : m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
     m = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(t);
     if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
     // aaaammdd pegado (Ucrania: "19790320"); solo si es una fecha plausible.
@@ -767,7 +771,7 @@
           .map(limpiar)
       ).filter((a) => a.toLowerCase() !== nombre.toLowerCase());
 
-      const aFecha = cfg.fechas_excel ? fechaExcel : fechaISO;
+      const aFecha = cfg.fechas_excel ? fechaExcel : (s) => fechaISO(s, !!cfg.fechas_mes_primero);
       const fin = aFecha(P(obj, cfg.fecha_fin));
       const vencida = !!fin && fin < hoy;
       const idOrig = P(obj, cfg.id_original);
