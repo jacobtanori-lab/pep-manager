@@ -8,5 +8,15 @@
     "fallando_desde": "2026-12-11",
     "fallando_desde_ts": 1796956376,
     "ultimo_error": "HTTP 403 en https://dati.senato.it/sparql?query=PREFIX%20osr%3A%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E%20PREFIX%20foaf%3A%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2F%3E%20SELECT%20DISTINCT%20%3Fsenatore%20%3Fnome%20%3Fcognome%20%3Ftipo%20WHERE%20%7B%20%3Fsenatore%20a%20osr%3ASenatore%20.%20%3Fsenato"
+  },
+  "PAQ:eu_cor_members": {
+    "fallando_desde": "2026-12-11",
+    "fallando_desde_ts": 1797031367,
+    "ultimo_error": "fetch failed (ECONNREFUSED)"
+  },
+  "ESP:CA_TERROR": {
+    "fallando_desde": "2026-12-11",
+    "fallando_desde_ts": 1797031692,
+    "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
   }
 }
