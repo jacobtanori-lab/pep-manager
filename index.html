@@ -1166,6 +1166,11 @@
     // junto al reloj para que nunca haya duda de qué se está viendo.
     let fuenteCarga = "";
 
+    // quickXorHash del libro de la nube tal como estaba al EMPEZAR esta carga.
+    // Lo pone leerSnapshotPersonas() y lo usa subirSnapshotPersonas() para
+    // saber de que version del libro son las filas que acaba de leer.
+    let hashLibroDeEstaCarga = "";
+
     // Estado del buscador. La app ya NO carga datos al abrir: se traen bajo
     // demanda y se cachean aquí.
     let busquedaHecha = false;         // ¿ya se pulsó Buscar al menos una vez?
@@ -1826,6 +1831,7 @@
     const COLUMNAS_MINIMAS = ["persona_id", "nombre_completo", "cargo_id", "estatus"];
 
     async function leerSnapshotPersonas(avisar) {
+      hashLibroDeEstaCarga = "";
       try {
         const [metaLibro, hashCopia] = await Promise.all([
           metaDeArchivo(WORKBOOK_PATH),
@@ -1839,6 +1845,7 @@
           console.info("Copia rápida ignorada: Graph no publicó el hash del libro.");
           return null;
         }
+        hashLibroDeEstaCarga = hashLibro;
         // Atajo: si el archivito ya dice que no empata, no se bajan los 3.4 MB.
         if (hashCopia && hashCopia !== hashLibro) {
           console.info("Copia rápida ignorada: el libro cambió desde que se armó " +
@@ -1923,6 +1930,137 @@
       return true;
     }
 
+    // Pasa un catálogo ya leído (array de objetos) al formato {columnas, filas}
+    // que usa la copia, el mismo que escribe el script. Las llaves del primer
+    // objeto son los nombres de columna en su orden del Excel, porque
+    // filasAObjetos() las pone en ese orden y le asigna TODAS a cada fila.
+    function tablaDesdeObjetos(objs) {
+      if (!Array.isArray(objs) || !objs.length) return null;
+      const columnas = Object.keys(objs[0]);
+      if (!columnas.length) return null;
+      return {
+        columnas: columnas,
+        filas_n: objs.length,
+        filas: objs.map((o) => columnas.map((c) => (o[c] === undefined ? "" : o[c]))),
+      };
+    }
+
+    // La app se repara sola: al terminar una carga LENTA por Graph deja la
+    // copia rápida al día en OneDrive, para que el siguiente arranque sea el
+    // rápido. Como una carga lenta es justo lo que pasa cuando el libro
+    // cambió, en la práctica la copia se rehace sola después de editar.
+    //
+    // Antes la armaba solo pep-tools/snapshot_personas.ps1, a mano y desde el
+    // archivo LOCAL: había que esperar a que OneDrive bajara la última versión
+    // (se midieron ~9 minutos con 9.8 MB) o la copia salía de una versión que
+    // ya no era la de la nube y no servía. Aquí no hay nada de eso: los datos
+    // son los que la app acaba de leer de la nube y el hash es el que Graph
+    // publica de esa misma versión. El script sigue sirviendo para el primer
+    // arranque, cuando todavía no hay copia.
+    //
+    // No toca el libro y nunca lanza: si algo falla, la copia se queda como
+    // estaba y el siguiente arranque vuelve a cargar por Graph.
+    async function subirSnapshotPersonas(colNombres, filas) {
+      try {
+        const hashAntes = hashLibroDeEstaCarga;
+        if (!hashAntes) return;   // no se supo de qué versión se leyó
+        if (!filas.length) return;
+        // Se recorre con un for y no con some(): colNombres se llena por
+        // índice (colNombres[c.index] = c.name), y si Graph dejara un hueco el
+        // array quedaría DISPERSO. some(), forEach() y map() se saltan los
+        // huecos sin decir nada, así que el hueco pasaría la revisión y luego
+        // JSON.stringify lo escribiría como null, dejando una columna sin
+        // nombre dentro de la copia.
+        let nombresOK = colNombres.length > 0;
+        for (let c = 0; c < colNombres.length; c++) {
+          if (typeof colNombres[c] !== "string") { nombresOK = false; break; }
+        }
+        if (!nombresOK) {
+          console.warn("Copia rápida no actualizada: los nombres de columna vinieron incompletos.");
+          return;
+        }
+        if (typeof CompressionStream === "undefined") {
+          console.info("Copia rápida no actualizada: este navegador no comprime gzip.");
+          return;
+        }
+        // Una fila corta la rechazaría la propia app al leer la copia; mejor
+        // no subirla y dejar la que ya hubiera.
+        for (let k = 0; k < filas.length; k++) {
+          if (filas[k].values[0].length !== colNombres.length) {
+            console.warn("Copia rápida no actualizada: la fila " + k + " no trae " +
+              colNombres.length + " celdas.");
+            return;
+          }
+        }
+
+        // ¿El libro siguió igual mientras se leía? Si cambió a media carga, lo
+        // leído es una mezcla de dos versiones: la copia diría ser de la
+        // versión nueva sin serlo, y eso es exactamente lo que el hash existe
+        // para impedir. Se abandona sin ruido.
+        const meta = await metaDeArchivo(WORKBOOK_PATH);
+        const hashAhora = meta && meta.file && meta.file.hashes &&
+          meta.file.hashes.quickXorHash;
+        if (!hashAhora || hashAhora !== hashAntes) {
+          console.info("Copia rápida no actualizada: el libro cambió durante la carga.");
+          return;
+        }
+
+        const cats = {};
+        const tCargos = tablaDesdeObjetos(catCargos);
+        const tDeps = tablaDesdeObjetos(catDeps);
+        if (tCargos) cats[TABLE_CARGOS] = tCargos;
+        if (tDeps) cats[TABLE_DEPENDENCIAS] = tDeps;
+
+        const snap = {
+          generado: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+          libro_modificado: meta.lastModifiedDateTime || "",
+          libro_bytes: meta.size || 0,
+          libro_quickxor: hashAhora,
+          tabla: TABLE_PERSONAS,
+          columnas: colNombres,
+          filas_n: filas.length,
+          // Los valores van tal cual los mandó Graph, sin convertir nada: así
+          // la copia y la carga lenta entregan exactamente lo mismo.
+          filas: filas.map((f) => f.values[0]),
+          catalogos: cats,
+        };
+
+        const crudo = new TextEncoder().encode(JSON.stringify(snap));
+        const gz = new Uint8Array(await new Response(
+          new Response(crudo).body.pipeThrough(new CompressionStream("gzip"))
+        ).arrayBuffer());
+
+        const resp = await graphFetch(
+          GRAPH_BASE + "/me/drive/root:" + SNAPSHOT_PATH + ":/content",
+          { method: "PUT", headers: { "Content-Type": "application/gzip" }, body: gz }
+        );
+        if (!resp.ok) {
+          console.warn("Copia rápida no actualizada: " + (await mensajeErrorGraph(resp)));
+          return;
+        }
+
+        // El archivito del atajo se escribe DESPUÉS, nunca antes: si fuera al
+        // revés y la copia fallara, el atajo afirmaría que hay una copia buena.
+        // En este orden lo peor que puede quedar es un atajo viejo, y eso solo
+        // cuesta una carga lenta, porque la comprobación que decide es la de
+        // adentro de la copia.
+        const respHash = await graphFetch(
+          GRAPH_BASE + "/me/drive/root:" + SNAPSHOT_HASH_PATH + ":/content",
+          { method: "PUT", headers: { "Content-Type": "text/plain" }, body: hashAhora }
+        );
+        if (!respHash.ok) {
+          console.warn("Copia rápida subida, pero el atajo no: la próxima carga " +
+            "bajará los 3 MB antes de usarla.");
+          return;
+        }
+        console.info("Copia rápida actualizada en OneDrive: " +
+          filas.length.toLocaleString("es-MX") + " filas, " +
+          Math.round(gz.length / 1024).toLocaleString("es-MX") + " KB.");
+      } catch (err) {
+        console.warn("Copia rápida no actualizada:", err.message || err);
+      }
+    }
+
     // -------------------------------------------------------------
     // Lectura de tbl_Personas vía Microsoft Graph (Workbook API)
     // -------------------------------------------------------------
@@ -1938,6 +2076,10 @@
         let idx, filas;
         let headers = headersBase;
         let catalogosListos = false;
+        // Nombres de columna TAL CUAL están en el Excel, en su orden. Solo se
+        // llena por el camino lento, y es la señal de que hay que dejar la
+        // copia rápida al día al terminar.
+        let colNombres = null;
 
         // Camino rápido: la copia en OneDrive. Si no sirve, devuelve null y se
         // sigue por Graph exactamente como antes.
@@ -1980,7 +2122,19 @@
           // que sin esto no empataban con los nombres en minúscula y sin
           // acento que usa la app (por eso CURP y RFC nunca se escribieron).
           idx = {};
-          (colsData.value || []).forEach((c) => { idx[normalizarCol(c.name)] = c.index; });
+          colNombres = [];
+          (colsData.value || []).forEach((c) => {
+            idx[normalizarCol(c.name)] = c.index;
+            colNombres[c.index] = c.name;
+          });
+
+          // Los catálogos también van dentro de la copia, así que se releen en
+          // ESTA carga aunque ya estuvieran en memoria: viven en el mismo
+          // libro, y si fueran de una versión anterior la copia mezclaría dos
+          // versiones bajo un solo hash, que es lo único que el hash no puede
+          // detectar. Son 4 peticiones chicas dentro de la sesión ya abierta.
+          await cargarCatalogos(headers);
+          catalogosListos = true;
         }
 
         loading.classList.add("hidden");
@@ -2010,6 +2164,11 @@
         if (idx["nombre_completo"] !== undefined) {
           indexarIDF(filas.map((f) => simNorm(f.values[0][idx["nombre_completo"]])), TABLE_PERSONAS);
         }
+
+        // Si esta carga fue la lenta, deja la copia al día para la próxima.
+        // Va SIN await a propósito: el usuario ya tiene sus datos y esto son
+        // 3 MB de subida que no deben retrasarle la pantalla.
+        if (colNombres) subirSnapshotPersonas(colNombres, filas);
 
         // OJO: ya no se renderiza nada aquí. La tabla la dibuja buscar():
         // esta función solo trae y cachea los datos.

@@ -45,6 +45,12 @@ con las 23 columnas de `tbl_Personas` más `tbl_Cargos` y `tbl_Dependencias`
 —los tres viven en el mismo libro—, y la app lo lee de una sola petición:
 **3.2 MB comprimidos**, 40 MB en claro.
 
+De ahí en adelante **la app la mantiene al día ella sola**: cada vez que le toca
+una carga lenta por Graph, al terminar sube una copia nueva con lo que acaba de
+leer. Como la carga lenta es justo lo que pasa cuando el libro cambió, la copia
+se rehace sola después de editar y el script queda solo para el primer arranque,
+cuando todavía no hay ninguna. Ver *La app la rehace sola*, más abajo.
+
 Medido en la app, con las 63,900 filas de hoy:
 
 | camino | tiempo |
@@ -95,11 +101,35 @@ los dos estaban mal (medido el 11-dic-2026):
   local del que el script armó la copia. Se midieron 9,844,990 bytes en la nube
   contra 9,896,987 en disco.
 
-Como **editar una persona cambia el libro**, la copia queda vieja en ese
-momento y la siguiente carga completa vuelve a Graph hasta que se regenere. Y
-como el script lee el archivo **local**, hay que dejar que OneDrive termine de
-sincronizar antes de regenerarla; si no, el hash no empata y la app simplemente
-carga por Graph.
+Como **editar una persona cambia el libro**, la copia queda vieja en ese momento
+y la siguiente carga completa vuelve a Graph. Esa carga es la que la rehace.
+
+**La app la rehace sola.** Al terminar una carga por Graph —y solo por Graph—,
+`subirSnapshotPersonas()` arma la copia con las filas que acaba de leer y la
+sube a OneDrive, junto con el archivito del atajo. Va sin `await`: el usuario ya
+tiene su tabla en pantalla. No toca el libro y no lanza nunca; si algo falla, la
+copia se queda como estaba y el siguiente arranque vuelve a ser lento.
+
+Dos cosas que hace a propósito:
+
+- **Vuelve a pedir el hash del libro al terminar** y lo compara con el que tenía
+  al empezar. Si el libro cambió a media carga, lo leído es una mezcla de dos
+  versiones: la copia diría ser de la versión nueva sin serlo, que es
+  exactamente lo que el hash existe para impedir. Entonces no sube nada.
+- **Relee los catálogos en esa misma carga** aunque ya estén en memoria. Viven
+  en el mismo libro, y si fueran de una versión anterior la copia mezclaría dos
+  versiones bajo un solo hash — lo único que el hash no puede detectar. Son
+  4 peticiones chicas dentro de la sesión ya abierta.
+
+La copia se sube **antes** que el archivito del atajo, nunca al revés: si fuera
+al revés y la copia fallara, el atajo afirmaría que hay una copia buena. En este
+orden lo peor que queda es un atajo viejo, y eso solo cuesta una carga lenta.
+
+Esto es lo que elimina la dependencia de OneDrive: el **script** lee el archivo
+**local**, así que para usarlo hay que esperar a que OneDrive termine de bajar la
+última versión (se midieron ~9 minutos con 9.8 MB) o el hash no empata. La app
+no tiene ese problema: los datos son los que acaba de leer de la nube y el hash
+es el que Graph publica de esa misma versión.
 
 Detalle que no es cosmético: cada fila lleva su `index` (0..n-1). Guardar una
 edición hace `PATCH /rows/itemAt(index=N)` con ese número, así que una fila sin
