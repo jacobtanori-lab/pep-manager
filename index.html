@@ -898,6 +898,11 @@
     // Pages, así que un archivo ahí se baja sin credencial. Aquí lo protege
     // el mismo sign-in que ya protege el Excel.
     const SNAPSHOT_PATH = "/Apps/PEP-Manager/personas.snapshot.json.gz";
+    // Archivito de unos 30 bytes con el quickXorHash del libro del que se armó
+    // la copia. Existe solo para no bajar 3.4 MB y luego descubrir que la copia
+    // ya no sirve: se lee este primero. La comprobación que DECIDE sigue siendo
+    // el campo que la copia trae dentro, así que un par descuadrado no pasa.
+    const SNAPSHOT_HASH_PATH = "/Apps/PEP-Manager/personas.snapshot.hash.txt";
 
     // Archivo separado para listas internacionales (CAT_Listas + tablas de
     // sanciones tipo tbl_OFAC_SDN). Va aparte de database.xlsx a propósito:
@@ -1651,15 +1656,22 @@
     // lentitud). Se abre una sesión por operación (dura segundos, no hay
     // riesgo de expiración a mitad) y si falla, se sigue sin sesión igual
     // que antes: es una optimización que degrada limpiamente.
+    //
+    // `persistir` NO es un detalle. Una sesión con persistChanges:true hace
+    // que Graph vuelva a GUARDAR el libro al cerrarla, aunque no se haya
+    // escrito nada. Medido el 11-dic-2026: con solo abrir la app y cargar las
+    // personas, el libro de la nube cambiaba de bytes y de fecha, se iba otra
+    // versión al historial, OneDrive volvía a bajar 9.8 MB y la copia rápida
+    // quedaba invalidada por una lectura. Para leer se abre sin persistir.
     // -------------------------------------------------------------
-    async function abrirSesionWorkbook(workbookPath, headersBase) {
+    async function abrirSesionWorkbook(workbookPath, headersBase, persistir) {
       try {
         const resp = await fetch(
           GRAPH_BASE + "/me/drive/root:" + workbookPath + ":/workbook/createSession",
           {
             method: "POST",
             headers: Object.assign({}, headersBase, { "Content-Type": "application/json" }),
-            body: JSON.stringify({ persistChanges: true }),
+            body: JSON.stringify({ persistChanges: persistir !== false }),
           }
         );
         if (!resp.ok) return null;
@@ -1760,8 +1772,8 @@
     // que arrancar lento. Se cae a Graph, sin ruido, cuando:
     //
     //   - no existe el archivo (el caso normal si nunca se generó);
-    //   - el LIBRO es más nuevo que la copia: alguien editó después;
-    //   - el libro no mide los bytes que la copia dice que medía;
+    //   - el libro de la nube NO es byte a byte el mismo del que se armó la
+    //     copia, según el quickXorHash que Graph publica de él;
     //   - la copia no trae las columnas que la app necesita;
     //   - el conteo de filas no coincide con el que ella misma declara;
     //   - cualquier error de red, de gunzip o de parseo.
@@ -1775,26 +1787,62 @@
       }
     }
 
+    // Por qué la frescura se mide con un hash de contenido y no con la fecha ni
+    // el tamaño del libro (las dos cosas se midieron en la app el 11-dic-2026):
+    //
+    //   - La FECHA no sirve: abrir una sesión de Graph sobre el libro le mueve
+    //     lastModifiedDateTime sin que cambie ningún dato. Como la carga por
+    //     Graph abre una sesión, cada carga invalidaba la copia, así que la
+    //     copia no se usaba nunca y nadie se enteraba.
+    //   - El TAMAÑO tampoco: el que Graph reporta del libro no es el del
+    //     archivo local del que el script armó la copia. Se midieron 9,844,990
+    //     bytes en la nube contra 9,896,987 en disco, así que comparar los dos
+    //     fallaba siempre.
+    //
+    // quickXorHash es el hash de contenido que Graph publica de cada archivo
+    // (driveItem.file.hashes). El script calcula el mismo hash del libro local
+    // que leyó y lo guarda en la copia; si los dos coinciden, el libro de la
+    // nube es byte a byte ese, y la copia es exacta. Ni fechas ni tamaños.
+    //
+    // La consecuencia a tener presente: cualquier edición cambia el libro, así
+    // que después de editar hay que regenerar la copia o la app vuelve a
+    // cargar por Graph. Eso es lo correcto, no un defecto.
+
+    // Baja un archivo chico como texto. Devuelve null ante cualquier problema:
+    // quien lo llama trata "no sé" igual que "no empata", y sigue con la
+    // comprobación de adentro de la copia.
+    async function textoDeArchivo(ruta) {
+      try {
+        const resp = await graphFetch(GRAPH_BASE + "/me/drive/root:" + ruta + ":/content", {});
+        if (!resp.ok) return null;
+        return (await resp.text()).trim();
+      } catch (_) {
+        return null;
+      }
+    }
+
     // Columnas sin las que la app no puede trabajar. Si la copia no las trae,
     // es de una versión vieja del libro y no se usa.
     const COLUMNAS_MINIMAS = ["persona_id", "nombre_completo", "cargo_id", "estatus"];
 
     async function leerSnapshotPersonas(avisar) {
       try {
-        const [metaSnap, metaLibro] = await Promise.all([
-          metaDeArchivo(SNAPSHOT_PATH),
+        const [metaLibro, hashCopia] = await Promise.all([
           metaDeArchivo(WORKBOOK_PATH),
+          textoDeArchivo(SNAPSHOT_HASH_PATH),
         ]);
-        if (!metaSnap || !metaLibro) return null;
+        if (!metaLibro) return null;
 
-        // Las dos fechas las da Graph, así que son comparables entre sí. El
-        // script escribe la copia DESPUÉS de leer el libro, así que en una
-        // copia válida la copia es la más nueva.
-        const tSnap = Date.parse(metaSnap.lastModifiedDateTime || "");
-        const tLibro = Date.parse(metaLibro.lastModifiedDateTime || "");
-        if (!(tSnap > tLibro)) {
-          console.info("Copia rápida ignorada: el libro es más nuevo (" +
-            metaLibro.lastModifiedDateTime + " vs " + metaSnap.lastModifiedDateTime + ").");
+        const hashLibro = metaLibro.file && metaLibro.file.hashes &&
+          metaLibro.file.hashes.quickXorHash;
+        if (!hashLibro) {
+          console.info("Copia rápida ignorada: Graph no publicó el hash del libro.");
+          return null;
+        }
+        // Atajo: si el archivito ya dice que no empata, no se bajan los 3.4 MB.
+        if (hashCopia && hashCopia !== hashLibro) {
+          console.info("Copia rápida ignorada: el libro cambió desde que se armó " +
+            "la copia. Vuelve a generarla con pep-tools/snapshot_personas.ps1.");
           return null;
         }
 
@@ -1807,12 +1855,12 @@
         const snap = JSON.parse(new TextDecoder("utf-8").decode(bytes));
 
         if (!Array.isArray(snap.columnas) || !Array.isArray(snap.filas)) return null;
-        // Comprobación exacta de versión: el script anotó cuánto medía el libro
-        // cuando lo leyó. Si hoy mide otra cosa, es otro libro.
-        if (snap.libro_bytes !== undefined && metaLibro.size !== undefined &&
-            Number(snap.libro_bytes) !== Number(metaLibro.size)) {
-          console.info("Copia rápida ignorada: el libro mide " + metaLibro.size +
-            " bytes y la copia se hizo con " + snap.libro_bytes + ".");
+        // LA comprobación: el hash va dentro de la copia, así que esto vale
+        // aunque el archivito de afuera esté descuadrado o no exista.
+        if (snap.libro_quickxor !== hashLibro) {
+          console.info("Copia rápida ignorada: se armó del libro " +
+            (snap.libro_quickxor || "(sin hash)") + " y el de la nube es " +
+            hashLibro + ". Vuelve a generarla con pep-tools/snapshot_personas.ps1.");
           return null;
         }
         if (snap.filas_n !== undefined && Number(snap.filas_n) !== snap.filas.length) {
@@ -1906,7 +1954,8 @@
           // Abrimos una sesión y la reutilizamos en todas las llamadas de
           // esta carga (personas + catálogos): así Graph no recarga el Excel
           // en cada request.
-          const sesion = await abrirSesionWorkbook(WORKBOOK_PATH, headersBase);
+          // Solo se lee: sin persistir, para no reescribir el libro.
+          const sesion = await abrirSesionWorkbook(WORKBOOK_PATH, headersBase, false);
           headers = conSesion(headersBase, sesion);
 
           // URL base del workbook (ruta del archivo + :/workbook)

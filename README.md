@@ -45,6 +45,13 @@ con las 23 columnas de `tbl_Personas` más `tbl_Cargos` y `tbl_Dependencias`
 —los tres viven en el mismo libro—, y la app lo lee de una sola petición:
 **3.2 MB comprimidos**, 40 MB en claro.
 
+Medido en la app, con las 63,900 filas de hoy:
+
+| camino | tiempo |
+|---|---|
+| las 13 páginas por Graph | **31.7 s** |
+| la copia: bajada + parseo | **4.9 s + 0.2 s** |
+
 **No va en este repo a propósito.** El repo es público y lo sirve GitHub Pages,
 así que cualquier archivo en `data/` se descarga sin credencial. En OneDrive el
 archivo lo protege el mismo sign-in que ya protege el Excel: la app lo pide por
@@ -56,17 +63,43 @@ Regenerarlo:
 powershell -ExecutionPolicy Bypass -File pep-tools\snapshot_personas.ps1
 ```
 
-La app usa la copia **solo si puede probar que corresponde al libro de hoy**, y
-ante cualquier duda se va por Graph sin avisar al usuario — una copia vieja
-escondería ediciones ya guardadas, que es mucho peor que arrancar lento. Se cae
-a Graph cuando: no existe el archivo; el libro es más nuevo que la copia;
-el libro no mide los `libro_bytes` que la copia anotó; faltan columnas; el
-conteo de filas no coincide con el que la copia declara; o falla la descarga,
-el gunzip o el parseo. Cuando sí la usa, el reloj de la cabecera lo dice
-("copia rápida del AAAA-MM-DD").
+La app usa la copia **solo si puede probar que es del libro que hay en la
+nube**, y ante cualquier duda se va por Graph sin avisar al usuario — una copia
+vieja escondería ediciones ya guardadas, que es mucho peor que arrancar lento.
+
+La prueba es un **hash de contenido**: Graph publica el `quickXorHash` de cada
+archivo, el script calcula ese mismo hash del libro que leyó y lo guarda en la
+copia (`pep-tools/quickxor.js`, validado contra un hash real de Graph). Si los
+dos coinciden, el libro de la nube es byte a byte el que armó la copia. Al lado
+queda `personas.snapshot.hash.txt`, de unos 30 bytes, solo para no bajar 3.2 MB
+antes de descubrir que la copia ya no sirve; el que **decide** es siempre el que
+viene dentro de la copia.
+
+Se cae a Graph cuando: no existe el archivo; el hash no coincide; Graph no
+publica el hash; faltan columnas; el conteo de filas no coincide con el que la
+copia declara; alguna fila viene corta; o falla la descarga, el gunzip o el
+parseo. Cuando sí la usa, el reloj de la cabecera lo dice ("copia rápida del
+AAAA-MM-DD").
+
+**Por qué un hash y no la fecha o el tamaño.** Se intentaron los dos primero y
+los dos estaban mal (medido el 11-dic-2026):
+
+- La **fecha** no servía porque abrir una sesión de Graph con
+  `persistChanges: true` hace que Graph vuelva a **guardar** el libro al
+  cerrarla, aunque no se haya escrito nada. La carga de personas abría una así,
+  de modo que cada arranque de la app reescribía el libro de 9.8 MB en la nube,
+  mandaba una versión al historial, obligaba a OneDrive a bajarlo otra vez y
+  dejaba la copia vieja. **Una lectura invalidaba la copia.** Las sesiones de
+  solo lectura ahora se abren sin persistir.
+- El **tamaño** tampoco: el que Graph reporta del libro no es el del archivo
+  local del que el script armó la copia. Se midieron 9,844,990 bytes en la nube
+  contra 9,896,987 en disco.
 
 Como **editar una persona cambia el libro**, la copia queda vieja en ese
-momento y la siguiente carga completa vuelve a Graph hasta que se regenere.
+momento y la siguiente carga completa vuelve a Graph hasta que se regenere. Y
+como el script lee el archivo **local**, hay que dejar que OneDrive termine de
+sincronizar antes de regenerarla; si no, el hash no empata y la app simplemente
+carga por Graph.
 
 Detalle que no es cosmético: cada fila lleva su `index` (0..n-1). Guardar una
 edición hace `PATCH /rows/itemAt(index=N)` con ese número, así que una fila sin
