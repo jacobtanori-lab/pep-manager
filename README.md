@@ -32,6 +32,48 @@ Tablas estructuradas (named tables):
 
 Más una hoja `CAT_Parametros` con celdas de configuración (`anios_remanencia`, etc.).
 
+### Copia rápida de `tbl_Personas` (snapshot en OneDrive)
+
+Leer `tbl_Personas` por Graph cuesta **13 páginas de 5,000 filas**, y es la parte
+lenta de arrancar. `pep-tools/snapshot_personas.ps1` deja junto al libro un
+
+```
+/Apps/PEP-Manager/personas.snapshot.json.gz
+```
+
+con las 23 columnas de `tbl_Personas` más `tbl_Cargos` y `tbl_Dependencias`
+—los tres viven en el mismo libro—, y la app lo lee de una sola petición:
+**3.2 MB comprimidos**, 40 MB en claro.
+
+**No va en este repo a propósito.** El repo es público y lo sirve GitHub Pages,
+así que cualquier archivo en `data/` se descarga sin credencial. En OneDrive el
+archivo lo protege el mismo sign-in que ya protege el Excel: la app lo pide por
+Graph con el token del usuario, sin ningún secreto nuevo ni permiso extra.
+
+Regenerarlo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pep-tools\snapshot_personas.ps1
+```
+
+La app usa la copia **solo si puede probar que corresponde al libro de hoy**, y
+ante cualquier duda se va por Graph sin avisar al usuario — una copia vieja
+escondería ediciones ya guardadas, que es mucho peor que arrancar lento. Se cae
+a Graph cuando: no existe el archivo; el libro es más nuevo que la copia;
+el libro no mide los `libro_bytes` que la copia anotó; faltan columnas; el
+conteo de filas no coincide con el que la copia declara; o falla la descarga,
+el gunzip o el parseo. Cuando sí la usa, el reloj de la cabecera lo dice
+("copia rápida del AAAA-MM-DD").
+
+Como **editar una persona cambia el libro**, la copia queda vieja en ese
+momento y la siguiente carga completa vuelve a Graph hasta que se regenere.
+
+Detalle que no es cosmético: cada fila lleva su `index` (0..n-1). Guardar una
+edición hace `PATCH /rows/itemAt(index=N)` con ese número, así que una fila sin
+`index` escribiría en la fila equivocada. Graph numera las filas en el orden de
+la tabla y el script las lee en ese mismo orden; está verificado fila por fila
+contra el libro.
+
 ### Archivo separado: listas internacionales
 
 Las listas de sanciones (OFAC, ONU, UE, etc.) viven en un **segundo archivo Excel**,

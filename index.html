@@ -889,6 +889,16 @@
     const TABLE_PERSONAS = "tbl_Personas";
     const GRAPH_BASE = "https://graph.microsoft.com/v1.0";
 
+    // Copia rápida de tbl_Personas + catálogos, en el MISMO OneDrive que el
+    // libro. La arma pep-tools/snapshot_personas.ps1 y la lee leerSnapshot():
+    // son 3 MB comprimidos en una sola petición, contra las 13 páginas de
+    // 5,000 filas que cuesta leer la tabla por Graph.
+    //
+    // NO va en el repo a propósito: el repo es público y lo sirve GitHub
+    // Pages, así que un archivo ahí se baja sin credencial. Aquí lo protege
+    // el mismo sign-in que ya protege el Excel.
+    const SNAPSHOT_PATH = "/Apps/PEP-Manager/personas.snapshot.json.gz";
+
     // Archivo separado para listas internacionales (CAT_Listas + tablas de
     // sanciones tipo tbl_OFAC_SDN). Va aparte de database.xlsx a propósito:
     // OFAC por sí solo puede traer miles de filas, y no queremos que un
@@ -1146,6 +1156,10 @@
     // Estado en memoria de los datos cargados (para filtrar sin re-llamar Graph).
     let datosCargados = { idx: {}, filas: [] };
     let ultimaCarga = null; // timestamp (ms) de la última carga exitosa
+    // De dónde vinieron los datos de la última carga: "" cuando se leyeron de
+    // Graph, o un texto corto si se usó la copia rápida de OneDrive. Se muestra
+    // junto al reloj para que nunca haya duda de qué se está viendo.
+    let fuenteCarga = "";
 
     // Estado del buscador. La app ya NO carga datos al abrir: se traen bajo
     // demanda y se cachean aquí.
@@ -1733,6 +1747,135 @@
     }
 
     // -------------------------------------------------------------
+    // Copia rápida (snapshot) de tbl_Personas desde OneDrive
+    // -------------------------------------------------------------
+    // Leer la tabla por Graph es la parte lenta de arrancar: 13 páginas de
+    // 5,000 filas. Esto lee en su lugar un solo archivo de ~3 MB que deja
+    // pep-tools/snapshot_personas.ps1 junto al libro, con las mismas 23
+    // columnas y los dos catálogos.
+    //
+    // La regla es asimétrica a propósito: ante CUALQUIER duda se devuelve null
+    // y la carga sigue por Graph. Una copia vieja escondería ediciones ya
+    // guardadas —el usuario vería datos que ya cambió—, y eso es mucho peor
+    // que arrancar lento. Se cae a Graph, sin ruido, cuando:
+    //
+    //   - no existe el archivo (el caso normal si nunca se generó);
+    //   - el LIBRO es más nuevo que la copia: alguien editó después;
+    //   - el libro no mide los bytes que la copia dice que medía;
+    //   - la copia no trae las columnas que la app necesita;
+    //   - el conteo de filas no coincide con el que ella misma declara;
+    //   - cualquier error de red, de gunzip o de parseo.
+    async function metaDeArchivo(ruta) {
+      try {
+        const resp = await graphFetch(GRAPH_BASE + "/me/drive/root:" + ruta, {});
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // Columnas sin las que la app no puede trabajar. Si la copia no las trae,
+    // es de una versión vieja del libro y no se usa.
+    const COLUMNAS_MINIMAS = ["persona_id", "nombre_completo", "cargo_id", "estatus"];
+
+    async function leerSnapshotPersonas(avisar) {
+      try {
+        const [metaSnap, metaLibro] = await Promise.all([
+          metaDeArchivo(SNAPSHOT_PATH),
+          metaDeArchivo(WORKBOOK_PATH),
+        ]);
+        if (!metaSnap || !metaLibro) return null;
+
+        // Las dos fechas las da Graph, así que son comparables entre sí. El
+        // script escribe la copia DESPUÉS de leer el libro, así que en una
+        // copia válida la copia es la más nueva.
+        const tSnap = Date.parse(metaSnap.lastModifiedDateTime || "");
+        const tLibro = Date.parse(metaLibro.lastModifiedDateTime || "");
+        if (!(tSnap > tLibro)) {
+          console.info("Copia rápida ignorada: el libro es más nuevo (" +
+            metaLibro.lastModifiedDateTime + " vs " + metaSnap.lastModifiedDateTime + ").");
+          return null;
+        }
+
+        if (avisar) avisar("Cargando copia rápida…");
+        const resp = await graphFetch(
+          GRAPH_BASE + "/me/drive/root:" + SNAPSHOT_PATH + ":/content", {}
+        );
+        if (!resp.ok) return null;
+        const bytes = await talvezGunzip(await resp.arrayBuffer());
+        const snap = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+
+        if (!Array.isArray(snap.columnas) || !Array.isArray(snap.filas)) return null;
+        // Comprobación exacta de versión: el script anotó cuánto medía el libro
+        // cuando lo leyó. Si hoy mide otra cosa, es otro libro.
+        if (snap.libro_bytes !== undefined && metaLibro.size !== undefined &&
+            Number(snap.libro_bytes) !== Number(metaLibro.size)) {
+          console.info("Copia rápida ignorada: el libro mide " + metaLibro.size +
+            " bytes y la copia se hizo con " + snap.libro_bytes + ".");
+          return null;
+        }
+        if (snap.filas_n !== undefined && Number(snap.filas_n) !== snap.filas.length) {
+          console.warn("Copia rápida ignorada: dice " + snap.filas_n +
+            " filas y trae " + snap.filas.length + " (escritura incompleta).");
+          return null;
+        }
+
+        const idx = {};
+        snap.columnas.forEach((name, i) => { idx[normalizarCol(name)] = i; });
+        const faltan = COLUMNAS_MINIMAS.filter((c) => idx[c] === undefined);
+        if (faltan.length) {
+          console.warn("Copia rápida ignorada: le faltan columnas (" + faltan.join(", ") + ").");
+          return null;
+        }
+        // Una fila corta dejaría celdas en undefined sin que nada se queje.
+        const ancho = snap.columnas.length;
+        for (let k = 0; k < snap.filas.length; k++) {
+          if (!Array.isArray(snap.filas[k]) || snap.filas[k].length !== ancho) {
+            console.warn("Copia rápida ignorada: la fila " + k + " no trae " + ancho + " celdas.");
+            return null;
+          }
+        }
+
+        // Se envuelve cada fila como la manda Graph (values[0] = la fila), para
+        // que el resto de la app no sepa de dónde vinieron los datos.
+        //
+        // OJO con `index`: no es decorativo. Guardar una edición hace
+        // PATCH a /rows/itemAt(index=N) con ESE número, así que una fila sin
+        // él escribiría en la fila equivocada. Graph numera las filas 0..n-1
+        // en el orden de la tabla (de ahí la guarda `pagina[0].index === 0`
+        // al paginar), y el script lee las columnas en ese mismo orden: la
+        // fila k de la copia es la fila k de la tabla.
+        const filas = snap.filas.map((r, i) => ({ index: i, values: [r] }));
+        return { idx, filas, snap };
+      } catch (err) {
+        console.warn("Copia rápida ignorada:", err.message || err);
+        return null;
+      }
+    }
+
+    // Catálogos que vienen dentro de la copia. Viven en el MISMO libro, así que
+    // la prueba de frescura de arriba ya los cubre: si están, son de la misma
+    // versión del libro que las personas.
+    function catalogosDeSnapshot(snap) {
+      const c = snap && snap.catalogos;
+      if (!c) return false;
+      const aObjetos = (t) => {
+        if (!t || !Array.isArray(t.columnas) || !Array.isArray(t.filas)) return null;
+        return t.filas.map((fila) => {
+          const o = {};
+          t.columnas.forEach((name, i) => { o[name] = fila[i]; });
+          return o;
+        });
+      };
+      const cargos = aObjetos(c[TABLE_CARGOS]);
+      const deps = aObjetos(c[TABLE_DEPENDENCIAS]);
+      if (!cargos || !deps || !cargos.length || !deps.length) return false;
+      fijarCatalogos(cargos, deps);
+      return true;
+    }
+
+    // -------------------------------------------------------------
     // Lectura de tbl_Personas vía Microsoft Graph (Workbook API)
     // -------------------------------------------------------------
     async function cargarPersonas() {
@@ -1744,37 +1887,52 @@
         const token = await obtenerToken();
         const headersBase = { Authorization: "Bearer " + token };
 
-        // Abrimos una sesión y la reutilizamos en todas las llamadas de
-        // esta carga (personas + catálogos): así Graph no recarga el Excel
-        // en cada request.
-        const sesion = await abrirSesionWorkbook(WORKBOOK_PATH, headersBase);
-        const headers = conSesion(headersBase, sesion);
+        let idx, filas;
+        let headers = headersBase;
+        let catalogosListos = false;
 
-        // URL base del workbook (ruta del archivo + :/workbook)
-        const wb = GRAPH_BASE +
-          "/me/drive/root:" + WORKBOOK_PATH + ":/workbook/tables/" + TABLE_PERSONAS;
+        // Camino rápido: la copia en OneDrive. Si no sirve, devuelve null y se
+        // sigue por Graph exactamente como antes.
+        const copia = await leerSnapshotPersonas(textoCargando);
+        if (copia) {
+          idx = copia.idx;
+          filas = copia.filas;
+          const cuando = String(copia.snap.generado || "").slice(0, 10);
+          fuenteCarga = "copia rápida" + (cuando ? " del " + cuando : "");
+          catalogosListos = catalogosDeSnapshot(copia.snap);
+        } else {
+          fuenteCarga = "";
 
-        // 1) Columnas (para mapear nombre -> índice, sin depender del orden)
-        // 2) Filas (los datos)
-        textoCargando("Cargando datos…");
-        const colsResp = await fetch(wb + "/columns", { headers });
-        if (!colsResp.ok) throw await graphError(colsResp, TABLE_PERSONAS);
-        const colsData = await colsResp.json();
+          // Abrimos una sesión y la reutilizamos en todas las llamadas de
+          // esta carga (personas + catálogos): así Graph no recarga el Excel
+          // en cada request.
+          const sesion = await abrirSesionWorkbook(WORKBOOK_PATH, headersBase);
+          headers = conSesion(headersBase, sesion);
 
-        // Paginado: con 64,727 filas una sola respuesta puede cortarse.
-        const filasCrudas = await traerFilasTabla(
-          wb, headers, TABLE_PERSONAS, WORKBOOK_PATH,
-          (n) => textoCargando("Cargando datos… " + n.toLocaleString("es-MX") + " registros")
-        );
+          // URL base del workbook (ruta del archivo + :/workbook)
+          const wb = GRAPH_BASE +
+            "/me/drive/root:" + WORKBOOK_PATH + ":/workbook/tables/" + TABLE_PERSONAS;
 
-        // Mapa: nombre_columna -> índice. Se normaliza igual que en el resto
-        // del código: el Excel trae "CURP", "RFC" y "fecha_actualización",
-        // que sin esto no empataban con los nombres en minúscula y sin
-        // acento que usa la app (por eso CURP y RFC nunca se escribieron).
-        const idx = {};
-        (colsData.value || []).forEach((c) => { idx[normalizarCol(c.name)] = c.index; });
+          // 1) Columnas (para mapear nombre -> índice, sin depender del orden)
+          // 2) Filas (los datos)
+          textoCargando("Cargando datos…");
+          const colsResp = await fetch(wb + "/columns", { headers });
+          if (!colsResp.ok) throw await graphError(colsResp, TABLE_PERSONAS);
+          const colsData = await colsResp.json();
 
-        const filas = filasCrudas;
+          // Paginado: con 63,900 filas una sola respuesta puede cortarse.
+          filas = await traerFilasTabla(
+            wb, headers, TABLE_PERSONAS, WORKBOOK_PATH,
+            (n) => textoCargando("Cargando datos… " + n.toLocaleString("es-MX") + " registros")
+          );
+
+          // Mapa: nombre_columna -> índice. Se normaliza igual que en el resto
+          // del código: el Excel trae "CURP", "RFC" y "fecha_actualización",
+          // que sin esto no empataban con los nombres en minúscula y sin
+          // acento que usa la app (por eso CURP y RFC nunca se escribieron).
+          idx = {};
+          (colsData.value || []).forEach((c) => { idx[normalizarCol(c.name)] = c.index; });
+        }
 
         loading.classList.add("hidden");
         textoCargando("Cargando datos…"); // se deja listo para la próxima vez
@@ -1790,8 +1948,9 @@
         avisarIdsCompartidos(idsCompartidos(idx, filas));
 
         // Cargamos catálogos (cargos/dependencias) la primera vez,
-        // reutilizando la misma sesión de Workbook.
-        if (catCargos.length === 0 || catDeps.length === 0) {
+        // reutilizando la misma sesión de Workbook. Si vinieron dentro de la
+        // copia rápida ya están puestos y no se toca el Excel.
+        if (!catalogosListos && (catCargos.length === 0 || catDeps.length === 0)) {
           await cargarCatalogos(headers);
         }
 
@@ -4173,7 +4332,8 @@
         const min = Math.floor(seg / 60);
         txt = "hace " + min + " minuto" + (min === 1 ? "" : "s");
       }
-      lastUpdated.textContent = "· Actualizado: " + txt;
+      lastUpdated.textContent = "· Actualizado: " + txt +
+        (fuenteCarga ? " · " + fuenteCarga : "");
     }
 
     // Refrescamos la etiqueta de tiempo cada segundo.
@@ -4190,9 +4350,17 @@
         fetch(base + TABLE_DEPENDENCIAS + "/columns", { headers }),
         fetch(base + TABLE_DEPENDENCIAS + "/rows", { headers }),
       ]);
-      if (cCols.ok && cRows.ok) catCargos = filasAObjetos(await cCols.json(), await cRows.json());
-      if (dCols.ok && dRows.ok) catDeps = filasAObjetos(await dCols.json(), await dRows.json());
+      const cargos = (cCols.ok && cRows.ok) ? filasAObjetos(await cCols.json(), await cRows.json()) : catCargos;
+      const deps = (dCols.ok && dRows.ok) ? filasAObjetos(await dCols.json(), await dRows.json()) : catDeps;
+      fijarCatalogos(cargos, deps);
+    }
 
+    // Deja los catálogos en memoria y lo que depende de ellos. Está aparte de
+    // cargarCatalogos() porque la copia rápida de OneDrive los trae ya leídos
+    // y entra por aquí sin pasar por Graph.
+    function fijarCatalogos(cargos, deps) {
+      catCargos = cargos || [];
+      catDeps = deps || [];
       mapCargo = {}; catCargos.forEach((c) => { mapCargo[c.cargo_id] = c; });
       mapDep = {}; catDeps.forEach((d) => { mapDep[d.dependencia_id] = d; });
       poblarSelectCargos();
