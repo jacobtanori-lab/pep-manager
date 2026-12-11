@@ -37,14 +37,17 @@
  *             En "registros", "*" junta los arreglos de un objeto agrupado.
  * Filtros:    "filtro": [{ "campo": "{ruta}", <condicion> }, ...], todas deben
  *             cumplirse. Condiciones: igual, distinto, en (lista), contiene
- *             (sin distinguir mayusculas), no_vacio.
+ *             (sin distinguir mayusculas), no_vacio, coincide y no_coincide
+ *             (expresion regular, sin distinguir mayusculas).
  * Listas:     "nombre" y "motivo" aceptan una lista de plantillas; vale la
  *             primera que no salga vacia.
- * Fechas:     dd/mm/aaaa, dd.mm.aaaa, dd-mm-aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd y /Date(ms)/ de
- *             .NET; con "fechas_mes_primero", mm/dd/aaaa; con "fechas_excel"
+ * Fechas:     dd/mm/aaaa, dd.mm.aaaa, dd-mm-aaaa, aaaa-mm-dd, aaaa/m/d, aaaammdd, /Date(ms)/ de
+ *             .NET y en ingles ("June 21, 2022", "21 June 2022"); con
+ *             "fechas_mes_primero", mm/dd/aaaa y mm/dd/aa; con "fechas_excel"
  *             tambien el numero de serie de Excel (dias desde 1899-12-30).
- * Formatos:   json, csv, xml y xlsx ("hoja", "saltar_filas", "encabezado";
- *             columnas tambien como "#A", "#B"...).
+ * Formatos:   json, csv, xml, xlsx ("hoja", "saltar_filas", "encabezado";
+ *             columnas tambien como "#A", "#B"...) y html (ver htmlAObjetos:
+ *             tablas o bloques que reconoce una expresion regular).
  * ZIP:        "zip": nombre del archivo de adentro que se lee (con su formato).
  * Pivote:     "pivote": { ruta, llave, valor } vuelve una lista de campos con
  *             nombre en un atributo (<field name="Name">X</field>) en llaves
@@ -55,7 +58,13 @@
  *             las posiciones ("table-cell[3]") no se corran.
  * Repetidos:  "unico": plantilla; se queda la primera fila de cada valor.
  * Enlace que cambia: "url_desde": { "pagina": ..., "patron": regex } busca
- *             la URL del archivo en esa pagina antes de bajarlo.
+ *             la URL del archivo en esa pagina antes de bajarlo. Con
+ *             "todas": true baja TODOS los enlaces que cumplen el patron y
+ *             junta sus registros (un informe por año); "con_pagina": true
+ *             lee ademas la pagina misma.
+ * Paginacion: "paginacion": { "modo": "pagina"|"salto", "param", "tam",
+ *             "max" }; en modo pagina, "plantilla" con {n} arma la URL
+ *             cuando el numero va en la ruta (WordPress: /page/{n}/).
  * Red:        "ua" y "idioma" (cabecera Accept-Language) los aplica armar.js
  *             en el Action; el navegador no los manda.
  * Limpieza:   "quitar_del_nombre" es una expresion regular que se aplica a
@@ -221,6 +230,16 @@
   // y dd/mm/yyyy. Lo que no reconoce NO lo inventa.
   // mesPrimero: la fuente escribe mm/dd/aaaa (EE. UU.: la OCC); se declara con
   // "fechas_mes_primero" porque 04/05/2020 no se puede adivinar.
+  const MESES_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  // "June", "Jun", "Sept" -> "06"; "" si no es un mes en ingles.
+  function mesIngles(s) {
+    const k = String(s).toLowerCase();
+    const i = MESES_EN.indexOf(k.slice(0, 3));
+    if (i < 0) return "";
+    const largos = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+    if (k.length > 3 && !largos[i].startsWith(k) && k !== "sept") return "";
+    return String(i + 1).padStart(2, "0");
+  }
   function fechaISO(s, mesPrimero) {
     const t = limpiar(s);
     let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
@@ -234,6 +253,18 @@
     // aaaammdd pegado (Ucrania: "19790320"); solo si es una fecha plausible.
     m = /^((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.exec(t);
     if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    // mm/dd/aa (BIS escribe "10/21/26"): solo con mesPrimero; el siglo es el
+    // que deja la fecha en el pasado o en el año que entra.
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(t);
+    if (m && mesPrimero) {
+      const yy = Number(m[3]), hoyYY = new Date().getUTCFullYear() % 100;
+      return (yy <= hoyYY + 1 ? "20" : "19") + m[3] + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0");
+    }
+    // En ingles: "June 21, 2022", "Sept. 3, 2021", "21 June 2022".
+    m = /^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(t);
+    if (m && mesIngles(m[1])) return m[3] + "-" + mesIngles(m[1]) + "-" + m[2].padStart(2, "0");
+    m = /^(\d{1,2})\s+([A-Za-z]+)\.?,?\s+(\d{4})$/.exec(t);
+    if (m && mesIngles(m[2])) return m[3] + "-" + mesIngles(m[2]) + "-" + m[1].padStart(2, "0");
     // Formato .NET/OData: "/Date(-56678400000)/" (milisegundos desde 1970, UTC).
     m = /^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/.exec(t);
     if (m) return new Date(Number(m[1])).toISOString().slice(0, 10);
@@ -284,6 +315,9 @@
       }
     }
     const filas = parseCSV(t, cfg.separador || ",");
+    // "saltar_filas": registros de titulo antes del encabezado (la BIS antepone
+    // un titulo de varias lineas entre comillas, que cuenta como UNA fila).
+    if (cfg.saltar_filas) filas.splice(0, cfg.saltar_filas);
     if (filas.length < 1) throw new Error("El CSV vino vacio.");
     const enc = filas[0].map((h) => h.trim());
     return filas.slice(1).map((f) => {
@@ -507,6 +541,84 @@
     });
   }
 
+  // ---------------------------------------------------------------- HTML
+
+  // Paginas que publican la lista como HTML y nada mas (Departamento de
+  // Estado, BIS, FINRA, el Distrito de Columbia...). "html": {
+  //   desde, hasta  texto que marca donde empieza y donde termina la lista;
+  //                 si no aparece, es error: la pagina cambio y conviene
+  //                 conservar los registros previos antes que leer basura.
+  //   tablas        true (todas) o [indices]: cada <tr> con <td> es un
+  //                 registro, con el texto de su encabezado (<th>) como llave,
+  //                 "#A", "#B"... por posicion y "_tabla" con el numero de
+  //                 tabla (el DC separa personas y empresas en tablas).
+  //                 "encabezado": "primera" usa la primera fila aunque no
+  //                 sea <th>.
+  //   bloque        expresion regular: cada coincidencia es un registro con
+  //                 "html" (la coincidencia entera, etiquetas incluidas, para
+  //                 sacar campos con {html|re:...}) y "texto" (sin etiquetas).
+  //   seccion       expresion regular sobre la coincidencia: las que la
+  //                 cumplen son TITULOS, no registros, y su texto queda en el
+  //                 campo "seccion" de los registros que les siguen.
+  // }
+  // Se toleran las etiquetas sin cerrar (<td> sin </td>), comunes en estas
+  // paginas: las filas y celdas se cortan por donde abre la siguiente.
+  function textoHTML(s) {
+    return limpiar(String(s).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " "));
+  }
+  function letraColumna(i) {
+    let s = "";
+    for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+    return s;
+  }
+  function htmlAObjetos(txt, cfg) {
+    const h = cfg.html || {};
+    let t = String(txt).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
+    if (h.desde) {
+      const i = t.indexOf(h.desde);
+      if (i < 0) throw new Error("No encontre '" + h.desde + "' en la pagina: cambio su formato?");
+      t = t.slice(i + h.desde.length);
+    }
+    if (h.hasta) {
+      const j = t.indexOf(h.hasta);
+      if (j < 0) throw new Error("No encontre '" + h.hasta + "' en la pagina: cambio su formato?");
+      t = t.slice(0, j);
+    }
+    const regs = [];
+    if (h.tablas) {
+      (t.match(/<table\b[\s\S]*?<\/table>/gi) || []).forEach((tb, nt) => {
+        if (Array.isArray(h.tablas) && !h.tablas.includes(nt)) return;
+        let enc = null;
+        tb.split(/<tr\b[^>]*>/i).slice(1).forEach((tr, nf) => {
+          tr = tr.replace(/<\/tr>[\s\S]*$/i, "");
+          const celdas = tr.split(/<t[dh]\b[^>]*>/i).slice(1).map((c) => textoHTML(c.replace(/<\/t[dh]>[\s\S]*$/i, "")));
+          if (!celdas.length) return;
+          const esEnc = /<th\b/i.test(tr) && !/<td\b/i.test(tr);
+          if (enc === null && (esEnc || (nf === 0 && h.encabezado === "primera"))) { enc = celdas; return; }
+          if (esEnc) return;
+          const o = { _tabla: String(nt) };
+          celdas.forEach((c, i) => {
+            o["#" + letraColumna(i)] = c;
+            if (enc && enc[i] && !Object.prototype.hasOwnProperty.call(o, enc[i])) o[enc[i]] = c;
+          });
+          regs.push(o);
+        });
+      });
+    } else if (h.bloque) {
+      const rx = new RegExp(h.bloque, "gi");
+      const rs = h.seccion ? new RegExp(h.seccion, "i") : null;
+      let seccion = "", m;
+      while ((m = rx.exec(t)) !== null) {
+        if (m[0] === "") { rx.lastIndex++; continue; }
+        if (rs && rs.test(m[0])) { seccion = textoHTML(m[0]); continue; }
+        regs.push({ html: m[0], texto: textoHTML(m[0]), seccion: seccion });
+      }
+    } else {
+      throw new Error("Una fuente html necesita 'html.tablas' o 'html.bloque'.");
+    }
+    return regs;
+  }
+
   // ---------------------------------------------------------------- descarga
 
   function extraerRegistros(datos, cfg) {
@@ -588,6 +700,7 @@
     const interpretar = (txt) => {
       if (esCSV) return csvAObjetos(txt, cfg);
       if (formato === "xml") return extraerRegistros(xmlAObjeto(txt), cfg);
+      if (formato === "html") return htmlAObjetos(txt, cfg);
       let datos;
       try { datos = JSON.parse(txt); } catch (e) {
         const titulo = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(txt) || [])[1];
@@ -605,6 +718,24 @@
     // primer grupo, si lo hay, es la URL). Asi no hay que editar paquetes.json
     // cada vez que publican una version nueva.
     let urlDatos = cfg.url;
+    // "todas": un informe por año (OFAC) o por ejercicio (Depto. de Estado),
+    // cada uno en su pagina: se leen todos los enlaces y se juntan.
+    if (cfg.url_desde && cfg.url_desde.todas) {
+      const pagina = cfg.url_desde.pagina || cfg.url;
+      const html = await leer(pagina, "utf-8");
+      const rx = new RegExp(cfg.url_desde.patron, "gi");
+      const urls = [];
+      let m;
+      while ((m = rx.exec(html)) !== null) {
+        if (m[0] === "") { rx.lastIndex++; continue; }
+        const u = new URL(limpiar(m[1] || m[0]).replace(/&amp;/g, "&"), pagina).toString();
+        if (!urls.includes(u)) urls.push(u);
+      }
+      if (!urls.length) throw new Error("No encontre ningun enlace en " + pagina + " con el patron " + cfg.url_desde.patron);
+      const todos = cfg.url_desde.con_pagina ? interpretar(html).slice() : [];
+      for (const u of urls) interpretar(await leer(u)).forEach((x) => todos.push(x));
+      return { crudos: todos, paginas: urls.length + (cfg.url_desde.con_pagina ? 1 : 0), url: pagina };
+    }
     if (cfg.url_desde) {
       const pagina = cfg.url_desde.pagina || cfg.url;
       const html = await leer(pagina, "utf-8");
@@ -629,7 +760,7 @@
 
     const pag = cfg.paginacion;
     if (!pag) return { crudos: interpretar(await leer(urlDatos)), paginas: 1, url: urlDatos };
-    if (formato !== "json") throw new Error("La paginacion solo se soporta en fuentes JSON.");
+    if (formato !== "json" && formato !== "html") throw new Error("La paginacion solo se soporta en fuentes JSON y HTML.");
 
     const tope = pag.max || 100;
     const todos = [];
@@ -643,7 +774,7 @@
         if (paginas >= tope) throw new Error("Se alcanzo el tope de " + tope + " paginas: el resultado estaria truncado.");
         let txt;
         try {
-          txt = await leer(conParam(cfg.url, pag.param, n));
+          txt = await leer(pag.plantilla ? String(pag.plantilla).split("{n}").join(String(n)) : conParam(cfg.url, pag.param, n));
         } catch (e) {
           if (paginas > 0 && (e.status === 400 || e.status === 404)) break;
           throw e;
@@ -688,6 +819,8 @@
       if (f.en !== undefined && !f.en.map(String).includes(v)) return false;
       if (f.contiene !== undefined && v.toLowerCase().indexOf(String(f.contiene).toLowerCase()) === -1) return false;
       if (f.no_vacio && !v) return false;
+      if (f.coincide !== undefined && !new RegExp(f.coincide, "i").test(v)) return false;
+      if (f.no_coincide !== undefined && new RegExp(f.no_coincide, "i").test(v)) return false;
     }
     return true;
   }
@@ -824,12 +957,21 @@
       if (!cfg.url_desde.patron) err.push("url_desde necesita 'patron'");
       else { try { new RegExp(cfg.url_desde.patron); } catch (_) { err.push("url_desde.patron no es una expresion regular valida"); } }
     }
-    if (cfg.formato && !["json", "csv", "xml", "xlsx"].includes(String(cfg.formato).toLowerCase())) err.push("formato debe ser json, csv, xml o xlsx");
+    if (cfg.formato && !["json", "csv", "xml", "xlsx", "html"].includes(String(cfg.formato).toLowerCase())) err.push("formato debe ser json, csv, xml, xlsx o html");
+    if (String(cfg.formato).toLowerCase() === "html") {
+      const h = cfg.html || {};
+      if (!h.tablas && !h.bloque) err.push("una fuente html necesita 'html.tablas' o 'html.bloque'");
+      ["bloque", "seccion"].forEach((k) => { if (h[k]) { try { new RegExp(h[k]); } catch (_) { err.push("html." + k + " no es una expresion regular valida"); } } });
+    }
+    [].concat(cfg.filtro || []).forEach((f) => ["coincide", "no_coincide"].forEach((k) => {
+      if (f[k] !== undefined) { try { new RegExp(f[k]); } catch (_) { err.push("filtro." + k + " no es una expresion regular valida"); } }
+    }));
+    if (cfg.paginacion && cfg.paginacion.plantilla && String(cfg.paginacion.plantilla).indexOf("{n}") < 0) err.push("paginacion.plantilla necesita {n}");
     return err;
   }
 
   return {
-    valores, nodo, plantilla, fechaISO, fechaExcel, limpiar, parseCSV, csvAObjetos, xmlAObjeto, xlsxAObjetos,
+    valores, nodo, plantilla, fechaISO, fechaExcel, limpiar, parseCSV, csvAObjetos, xmlAObjeto, xlsxAObjetos, htmlAObjetos,
     extraerRegistros, descargarFuente, mapearFuente, validarFuente,
   };
 });

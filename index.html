@@ -1028,7 +1028,8 @@
       PAQ_PEP_INT: parsePaquete,           // PEPs internacionales: parlamentos
       PAQ_PEP_GOB_INT: parsePaquete,       // PEPs internacionales: gobiernos y funcionarios
       PAQ_SANC_INT: parsePaquete,          // Sanciones de otras jurisdicciones
-      PAQ_INHAB_INT: parsePaquete,         // Inhabilitados: contratacion publica y sector financiero
+      PAQ_INHAB_INT: parsePaquete,         // Inhabilitados: contratacion publica, comercio y otros
+      PAQ_INHAB_FIN_INT: parsePaquete,     // Inhabilitados: sector financiero (separado el 11-dic-2026)
     };
 
     // SINGLE SOURCE OF TRUTH: orden lógico de columnas de tbl_Personas.
@@ -6700,7 +6701,7 @@
     }
 
 
-    // ---- Adaptador: paquetes de fuentes (PAQ_PEP_INT, PAQ_PEP_GOB_INT, PAQ_SANC_INT, PAQ_INHAB_INT) ----
+    // ---- Adaptador: paquetes de fuentes (PAQ_PEP_INT, PAQ_PEP_GOB_INT, PAQ_SANC_INT, PAQ_INHAB_INT, PAQ_INHAB_FIN_INT) ----
     // Cada paquete junta MUCHAS fuentes chicas de otras jurisdicciones (un
     // parlamento, una lista nacional de sanciones, un registro de
     // inhabilitados...) en una sola lista de CAT_Listas, con una sola tabla y

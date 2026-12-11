@@ -18,8 +18,14 @@
       "tipo": "sancion"
     },
     "PAQ_INHAB_INT": {
-      "nombre": "Inhabilitados internacionales (contratación y sector financiero)",
-      "tipo": "inhabilitacion"
+      "nombre": "Inhabilitados internacionales (contratación, comercio y otros)",
+      "tipo": "inhabilitacion",
+      "_nota": "Desde el 11-dic-2026 sin el sector financiero, que pasó a PAQ_INHAB_FIN_INT: aquí quedan los excluidos de contratar con gobiernos, los casos de comercio exterior (exportaciones, antiboicot) y la 'Lista Suja' de trabajo esclavo de Brasil."
+    },
+    "PAQ_INHAB_FIN_INT": {
+      "nombre": "Inhabilitados internacionales (sector financiero)",
+      "tipo": "inhabilitacion",
+      "_nota": "Personas y empresas inhabilitadas, multadas o sancionadas por reguladores financieros de otros países: bancos, valores, prevención de lavado y cumplimiento de sanciones. Se separó de PAQ_INHAB_INT el 11-dic-2026, cuando ese paquete iba a pasar de 15,000 registros al sumar a FINRA."
     }
   },
   "fuentes": [
@@ -753,7 +759,7 @@
     },
     {
       "id": "br_bcb_disqualified_persons",
-      "paquete": "PAQ_INHAB_INT",
+      "paquete": "PAQ_INHAB_FIN_INT",
       "titulo": "Banco Central do Brasil, inhabilitados para cargos de administración",
       "pais": "Brasil",
       "publicador": "Banco Central do Brasil",
@@ -2315,7 +2321,7 @@
     },
     {
       "id": "us_fed_enforcements",
-      "paquete": "PAQ_INHAB_INT",
+      "paquete": "PAQ_INHAB_FIN_INT",
       "titulo": "Reserva Federal de EE. UU., personas prohibidas en la banca",
       "pais": "Estados Unidos",
       "publicador": "Board of Governors of the Federal Reserve System",
@@ -2337,7 +2343,7 @@
     },
     {
       "id": "tr_cmb_banned",
-      "paquete": "PAQ_INHAB_INT",
+      "paquete": "PAQ_INHAB_FIN_INT",
       "titulo": "Turquía, prohibiciones de operar en el mercado de valores (SPK)",
       "pais": "Turquía",
       "publicador": "Capital Markets Board of Türkiye (SPK)",
@@ -2358,7 +2364,7 @@
     },
     {
       "id": "eu_esma_sanciones",
-      "paquete": "PAQ_INHAB_INT",
+      "paquete": "PAQ_INHAB_FIN_INT",
       "titulo": "Sanciones de supervisores financieros de la UE (registro de ESMA)",
       "pais": "Unión Europea",
       "publicador": "European Securities and Markets Authority (registers.esma.europa.eu)",
@@ -2397,7 +2403,7 @@
     },
     {
       "id": "us_occ_prohibiciones",
-      "paquete": "PAQ_INHAB_INT",
+      "paquete": "PAQ_INHAB_FIN_INT",
       "titulo": "Prohibiciones de la OCC para trabajar en bancos (EE. UU.)",
       "pais": "Estados Unidos",
       "publicador": "Office of the Comptroller of the Currency (apps.occ.gov)",
@@ -2469,6 +2475,543 @@
       "fecha_fuente": "{Inclusão no Cadastro de Empregadores}",
       "id_original": "{Empregador}|{Inclusão no Cadastro de Empregadores}",
       "notas": ["Establecimiento: {Estabelecimento}", "Trabajadores rescatados: {Trabalhadores envolvidos}", "Año de la fiscalización: {Ano da ação fiscal}"]
+    },
+    {
+      "id": "us_cuba_restringidas",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de entidades restringidas de Cuba (Depto. de Estado de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of State (state.gov)",
+      "opensanctions": "us_cuba_sanctions",
+      "_nota": "Cuba Restricted List: entidades y subentidades del gobierno, el ejército y la inteligencia de Cuba con las que el reglamento de OFAC (31 CFR 515.209) prohíbe operar a personas sujetas a EE. UU. La publica el Departamento de Estado como página HTML: un párrafo por entidad, con títulos en negritas (ministerios, holdings, hoteles por provincia, tiendas...). Los títulos no se toman como registros: van al motivo. 'CIMEX — Corporación CIMEX S.A.' se toma con la sigla como alias. Las líneas 'also X' son otros nombres del renglón anterior y se toman como registros aparte. No es una designación de OFAC: no está en la SDN.",
+      "url": "https://www.state.gov/cuba-sanctions/cuba-restricted-list/",
+      "formato": "html",
+      "html": {
+        "desde": "Activities in parentheticals",
+        "hasta": "</article>",
+        "bloque": "<p>[\\s\\S]*?</p>",
+        "seccion": "^<p>\\s*<strong>"
+      },
+      "minimo": 150,
+      "filtro": [
+        {
+          "campo": "{texto}",
+          "no_coincide": "^\\*|^As of "
+        }
+      ],
+      "nombre": [
+        "{texto|re:—\\s*(.+)$}",
+        "{texto}"
+      ],
+      "quitar_del_nombre": "^\\s*(?:also|alias)\\s+|\\s*Effective [A-Za-z]+ \\d{1,2}, \\d{4}\\s*$|[“”]",
+      "alias": [
+        "{texto|re:^\\s*([A-Z0-9][A-Za-z0-9 .&/-]+?)\\s+—}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "nacionalidad": "Cuba",
+      "motivo": [
+        "Lista de entidades restringidas de Cuba del Depto. de Estado (31 CFR 515.209): {seccion}",
+        "Lista de entidades restringidas de Cuba del Depto. de Estado (31 CFR 515.209)"
+      ],
+      "fecha_fuente": "{texto|re:Effective ([A-Za-z]+ [0-9]+, [0-9]+)}",
+      "id_original": "{texto}",
+      "notas": [
+        "Texto de la lista: {texto}"
+      ]
+    },
+    {
+      "id": "us_cuba_alojamientos",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de alojamientos prohibidos en Cuba (Depto. de Estado de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of State (state.gov)",
+      "opensanctions": "us_cuba_sanctions",
+      "_nota": "Cuba Prohibited Accommodations List: hoteles y casas en Cuba propiedad o bajo control del gobierno cubano o de sus allegados, donde el reglamento de OFAC (31 CFR 515.210) prohíbe hospedarse o pagar hospedaje. Página HTML del Departamento de Estado, un párrafo por propiedad con el nombre en negritas y otros nombres como '(aka: X)'. NO se toma la dirección (aunque es de un hotel, no de una persona). Las marcas * (se anuncia como casa particular pero es del gobierno) y ^ (casa particular que cumple los criterios) van en las notas.",
+      "url": "https://www.state.gov/cuba-sanctions/cuba-prohibited-accommodations-list/",
+      "formato": "html",
+      "html": {
+        "desde": "class=\"entry-content\"",
+        "hasta": "Previous Version",
+        "bloque": "<p>\\s*<strong>[\\s\\S]*?</p>"
+      },
+      "minimo": 300,
+      "nombre": [
+        "{html|re:<strong>\\s*([^<]+?)[\\s,]*</strong>}"
+      ],
+      "alias": [
+        "{html|re:aka:?\\s*<strong>\\s*([^<]+?)[\\s,]*</strong>}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "nacionalidad": "Cuba",
+      "motivo": "Lista de alojamientos prohibidos en Cuba del Depto. de Estado (31 CFR 515.210)",
+      "id_original": "{html|re:<strong>\\s*([^<]+?)[\\s,]*</strong>}",
+      "mapas": {
+        "marca": {
+          "*": "Se anuncia como casa particular pero es propiedad o está bajo control del gobierno cubano.",
+          "^": "Es casa particular, pero cumple los criterios de la lista."
+        }
+      },
+      "notas": [
+        "Marca en la lista: {texto|re:([*^])\\s*$} (* = se anuncia como casa particular pero es del gobierno; ^ = casa particular que cumple los criterios)"
+      ]
+    },
+    {
+      "id": "us_tel",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Terrorist Exclusion List del Depto. de Estado (EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of State, Bureau of Counterterrorism (state.gov)",
+      "opensanctions": "us_state_terrorist_exclusion",
+      "_nota": "Organizaciones designadas bajo la sección 411 de la USA PATRIOT Act: sus miembros y quienes las apoyan son inadmisibles en EE. UU. Página HTML: una lista con el nombre y, entre paréntesis, los alias separados por 'a.k.a.' o 'f.k.a.'. Se lee solo la lista de designadas vigentes; la de removidas, que viene después, no se toma.",
+      "url": "https://www.state.gov/terrorist-exclusion-list/",
+      "formato": "html",
+      "html": {
+        "desde": "Designees (alphabetical listing)</h2>",
+        "hasta": "</ul>",
+        "bloque": "<li[\\s\\S]*?</li>"
+      },
+      "minimo": 40,
+      "nombre": [
+        "{texto|re:^([^(]+?)\\s*(?:\\(|$)}"
+      ],
+      "alias": [
+        "{texto|re:\\((.*)\\)\\s*$}"
+      ],
+      "alias_partir": "\\s*\\b[af]\\.k\\.a\\.\\s*",
+      "tipo_sujeto": "Entidad",
+      "motivo": "Terrorist Exclusion List (sección 411 de la USA PATRIOT Act): organización terrorista para efectos migratorios",
+      "id_original": "{texto|re:^([^(]+?)\\s*(?:\\(|$)}"
+    },
+    {
+      "id": "us_restricciones_visa_7031c",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Restricciones de visa por corrupción y derechos humanos, sección 7031(c) (Depto. de Estado de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of State (state.gov)",
+      "opensanctions": "us_klepto_hr_visa",
+      "_nota": "Listados públicos del informe al Congreso sobre la sección 7031(c): funcionarios extranjeros, y sus familiares directos, designados públicamente por participar en corrupción significativa o en violaciones graves de derechos humanos, y por eso inelegibles para entrar a EE. UU. Un informe por año fiscal (2018-2023), cada uno en su página: se leen todos los que enlaza el índice. Cada renglón trae nombre, país, el inciso de la designación y, si es familiar, de quién; ese texto completo va en las notas. Las designaciones posteriores a 2023 solo salen en comunicados y no están aquí.",
+      "url": "https://www.state.gov/reports/report-to-congress-on-anti-kleptocracy-and-human-rights-visa-restrictions-public-listing/",
+      "url_desde": {
+        "todas": true,
+        "patron": "value=\"(https://www\\.state\\.gov/reports/report-to-congress-on-anti-kleptocracy-and-human-rights-visa-restrictions-public-listing/public-listing-fiscal-year-[0-9]{4}/?)\""
+      },
+      "formato": "html",
+      "html": {
+        "desde": "report__content__inner",
+        "hasta": "View report by",
+        "bloque": "<(li|h[2-4])\\b[\\s\\S]*?</\\1>",
+        "seccion": "^<h"
+      },
+      "minimo": 400,
+      "filtro": [
+        {
+          "campo": "{texto}",
+          "coincide": "\\(1\\)\\([A-C]\\)"
+        }
+      ],
+      "unico": "{texto}",
+      "nombre": [
+        "{texto|re:^\\s*(?:\\d+\\.\\s*)?([^(–—]+?)(?:\\s+AKA\\s+[^(]+)?\\s*\\(}"
+      ],
+      "alias": [
+        "{texto|re:\\sAKA\\s+([^(]+?)\\s*\\(}"
+      ],
+      "tipo_sujeto": "Persona",
+      "nacionalidad": "{texto|re:^[^(]*\\(([^)]+)\\)}",
+      "motivo": [
+        "Restricción de visa de EE. UU. por corrupción significativa o violación grave de derechos humanos (sección 7031(c)): {seccion|re:(Significant Corruption|GVHR|Gross Violation of Human Rights)}",
+        "Restricción de visa de EE. UU. por corrupción significativa o violación grave de derechos humanos (sección 7031(c))"
+      ],
+      "id_original": "{texto}",
+      "notas": [
+        "Texto del informe: {texto}"
+      ]
+    },
+    {
+      "id": "us_uflpa",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de entidades de la UFLPA (Depto. de Seguridad Nacional de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of Homeland Security, Forced Labor Enforcement Task Force (dhs.gov)",
+      "opensanctions": "us_dhs_uflpa",
+      "_nota": "Entidades cuyas mercancías se presumen hechas con trabajo forzoso (Ley de Prevención del Trabajo Forzoso Uigur): su importación a EE. UU. está prohibida. Página HTML con tres tablas (nombre y fecha de entrada en vigor). Los otros nombres vienen entre paréntesis ('also known as', 'formerly known as', 'including three aliases: A; B; and C') y se toman como alias.",
+      "url": "https://www.dhs.gov/uflpa-entity-list",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 150,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A|re:^(.+?)\\s*\\((?:also known as|formerly known as|including [a-z]+ alias|and [a-z]+ alias)}",
+        "{#A}"
+      ],
+      "alias": [
+        "{#A|re:\\((?:also known as|formerly known as|including [a-z]+ aliases?:|and [a-z]+ aliases?:)\\s*([^)]+)\\)}"
+      ],
+      "alias_partir": "^and\\s+",
+      "tipo_sujeto": "Entidad",
+      "motivo": "Lista de entidades de la UFLPA: importaciones a EE. UU. prohibidas por presunción de trabajo forzoso",
+      "fecha_fuente": "{#B}",
+      "id_original": "{#A}"
+    },
+    {
+      "id": "us_cbp_trabajo_forzoso",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Órdenes de retención por trabajo forzoso (Aduanas y Protección Fronteriza de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Customs and Border Protection (cbp.gov)",
+      "opensanctions": "us_cbp_forced_labor",
+      "_nota": "Withhold Release Orders (WRO) y Findings de CBP: mercancías que no pueden entrar a EE. UU. porque se presume que las produjo trabajo forzoso, desde 1953. CSV cuyo nombre cambia con cada actualización: se toma el enlace de la página de CBP. Trae el estatus (Active, Partially Modified, Inactive-Pending Litigation) y se conserva en las notas. Incluye entidades mexicanas.",
+      "url": "https://www.cbp.gov/document/stats/withhold-release-orders-findings",
+      "url_desde": {
+        "patron": "href=\"([^\"]*withhold-release-orders-findings[^\"]*\\.csv)\""
+      },
+      "formato": "csv",
+      "separador": ",",
+      "codificacion": "windows-1252",
+      "minimo": 50,
+      "filtro": [
+        {
+          "campo": "{Entity}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{Entity}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "nacionalidad": "{Country}",
+      "motivo": [
+        "Orden de retención o hallazgo de trabajo forzoso de CBP ({WRO/Finding}): {Merchandise}",
+        "Orden de retención o hallazgo de trabajo forzoso de CBP"
+      ],
+      "fecha_fuente": "{Effective Date}",
+      "id_original": "{Effective Date} {Entity}",
+      "notas": [
+        "Estatus: {Status}",
+        "Industria: {Industry}",
+        "Observaciones: {Remarks}"
+      ]
+    },
+    {
+      "id": "us_bis_solicitantes_boicot",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Lista de solicitantes de boicot (Oficina de Cumplimiento Antiboicot, BIS, EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of Commerce, Bureau of Industry and Security, Office of Antiboycott Compliance (bis.gov)",
+      "opensanctions": "us_bis_oac",
+      "_nota": "Requester List: empresas y organismos de otros países que, según lo que reportan las empresas de EE. UU., les pidieron sumarse a un boicot no autorizado por EE. UU. (sobre todo el de la Liga Árabe a Israel). No es una sanción: es una alerta para quien les venda. CSV cuyo nombre cambia en cada actualización (se toma el enlace de la página de la OAC); la primera fila es un título de varias líneas. La fecha de inclusión viene como mes y año y va en las notas.",
+      "url": "https://www.bis.gov/OAC",
+      "url_desde": {
+        "patron": "href=\"([^\"]*requester-list[^\"]*\\.csv)\""
+      },
+      "formato": "csv",
+      "separador": ",",
+      "saltar_filas": 1,
+      "minimo": 120,
+      "filtro": [
+        {
+          "campo": "{REQUESTER}",
+          "no_vacio": true
+        },
+        {
+          "campo": "{LOCATION OF REQUESTER}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{REQUESTER}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "nacionalidad": "{LOCATION OF REQUESTER}",
+      "motivo": "Lista de solicitantes de boicot de la BIS: pidió a empresas de EE. UU. sumarse a un boicot no autorizado",
+      "id_original": "{REQUESTER}|{LOCATION OF REQUESTER}",
+      "notas": [
+        "País: {LOCATION OF REQUESTER}",
+        "En la lista desde: {DATE LISTED}"
+      ]
+    },
+    {
+      "id": "us_bis_violaciones_exportacion",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Casos por violar controles de exportación (BIS, Depto. de Comercio de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of Commerce, Bureau of Industry and Security (bis.gov)",
+      "opensanctions": "us_bis_export",
+      "_nota": "Tabla HTML de casos de la Oficina de Cumplimiento de Exportaciones: número de caso, nombre y fecha de la orden (mm/dd/aaaa). Incluye órdenes de denegación temporal (TDO), acuerdos y multas. Las personas y las empresas no vienen separadas: se distingue por el nombre (Inc., LLC, Ltd., Airlines...). Los otros nombres ('a/k/a', 'aka', 'd/b/a') se toman como alias, y 'Amended Order' o 'Renewal Order' se quitan del nombre. Las órdenes de denegación vigentes ya están en la CSL; esta lista suma el historial de casos.",
+      "url": "https://www.bis.gov/enforcement/export-violations",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 800,
+      "fechas_mes_primero": true,
+      "filtro": [
+        {
+          "campo": "{Case Name}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{Case Name|re:^(.+?)(?:,?\\s+(?:a/k/a|a\\.k\\.a\\.|aka|d/b/a)\\s|\\s+(?:Amended|Renewal|Modification|Modified) Order)}",
+        "{Case Name}"
+      ],
+      "alias": [
+        "{Case Name|re:,?\\s(?:a/k/a|a\\.k\\.a\\.|aka|d/b/a)\\s+(.+)$}"
+      ],
+      "alias_partir": ",?\\s*\\b(?:a/k/a|a\\.k\\.a\\.|aka|d/b/a)\\s+",
+      "tipo_sujeto": {
+        "campo": "{Case Name|re:\\b((?:inc|llc|l\\.l\\.c|ltd|limited|corp|corporation|company|co|gmbh|ag|s\\.a|sa|s\\.r\\.l|srl|b\\.v|bv|n\\.v|plc|llp|lp|l\\.p|bank|banco|n\\.a|group|holdings?|trust|airlines?|aviation|technolog(?:y|ies)|international|industries|enterprises?|systems|services|trading|logistics|electronics|associates|association|partners|fund|capital|securities|exchange|casino|club|credit union|university|institute|airways|shipping|petroleum|energy|laboratories|labs|manufacturing|engineering|corp\\.|incorporated|financial|insurance|investments?|brokerage|markets?|payments?|wallet|limitada|s\\.p\\.a|spa|a\\.s|oy|ab|kk|pte|pvt|jsc|ojsc|ooo|fze|fzco|fz-llc|establishment|organization|pt|bhd|sdn|tbk|computers?|foundation|ministry|government|department)\\b\\.?)}",
+        "lleno": "Entidad",
+        "vacio": "Persona"
+      },
+      "motivo": "Caso de la BIS por violar los controles de exportación de EE. UU. (orden, acuerdo o denegación)",
+      "fecha_fuente": "{Order Date}",
+      "id_original": "{Case ID}",
+      "notas": [
+        "Caso: {Case ID}"
+      ]
+    },
+    {
+      "id": "us_bis_antiboicot",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Casos por violar las reglas antiboicot (BIS, Depto. de Comercio de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of Commerce, Bureau of Industry and Security, Office of Antiboycott Compliance (bis.gov)",
+      "opensanctions": "us_bis_antiboycott",
+      "_nota": "Tabla HTML de casos antiboicot: número de caso, nombre y fecha de la orden en mm/dd/aa (año de dos dígitos). Casi todas son empresas multadas por aceptar o no reportar peticiones de boicot.",
+      "url": "https://www.bis.gov/about-bis/bis-leadership-and-offices/OAC/alleged-antiboycott-violations",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 60,
+      "fechas_mes_primero": true,
+      "filtro": [
+        {
+          "campo": "{Case Name}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{Case Name}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{Case Name|re:\\b((?:inc|llc|l\\.l\\.c|ltd|limited|corp|corporation|company|co|gmbh|ag|s\\.a|sa|s\\.r\\.l|srl|b\\.v|bv|n\\.v|plc|llp|lp|l\\.p|bank|banco|n\\.a|group|holdings?|trust|airlines?|aviation|technolog(?:y|ies)|international|industries|enterprises?|systems|services|trading|logistics|electronics|associates|association|partners|fund|capital|securities|exchange|casino|club|credit union|university|institute|airways|shipping|petroleum|energy|laboratories|labs|manufacturing|engineering|corp\\.|incorporated|financial|insurance|investments?|brokerage|markets?|payments?|wallet|limitada|s\\.p\\.a|spa|a\\.s|oy|ab|kk|pte|pvt|jsc|ojsc|ooo|fze|fzco|fz-llc|establishment|organization|pt|bhd|sdn|tbk|computers?|foundation|ministry|government|department)\\b\\.?)}",
+        "lleno": "Entidad",
+        "vacio": "Persona"
+      },
+      "motivo": "Caso de la BIS por violar las reglas antiboicot de EE. UU.",
+      "fecha_fuente": "{Order Date}",
+      "id_original": "{Case ID}",
+      "notas": [
+        "Caso: {Case ID}"
+      ]
+    },
+    {
+      "id": "us_dc_excluidos",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Excluidos de contratar con el gobierno de Washington D. C. (EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "DC Office of Contracting and Procurement (ocp.dc.gov)",
+      "opensanctions": "us_dc_exclusions",
+      "_nota": "Excluded Parties List del Distrito de Columbia: cuatro tablas HTML (personas y empresas vigentes; personas y empresas cuya exclusión ya terminó). Las terminadas quedan como antecedente con su fecha de término. Los nombres de persona vienen 'Apellido, Nombre' y se voltean. NO se toma el domicilio.",
+      "url": "https://ocp.dc.gov/page/excluded-parties-list",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 50,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{Name of Individual|re:,\\s*(.+)$} {Name of Individual|re:^([^,]+),}",
+        "{Name of Individual}",
+        "{Name of Company}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{Name of Individual}",
+        "lleno": "Persona",
+        "vacio": "Entidad"
+      },
+      "motivo": [
+        "Excluido(a) de contratar con el gobierno de Washington D. C.: {Reason for the Action}",
+        "Excluido(a) de contratar con el gobierno de Washington D. C."
+      ],
+      "fecha_fuente": "{Action Date|re:^([A-Za-z]+\\.? [0-9]+, [0-9]+)}",
+      "fecha_fin": "{Expiration Date}{Termination Date}",
+      "id_original": "{_tabla}|{#A}|{Action Date}",
+      "notas": [
+        "Dependencia: {Agency Instituting the Action}",
+        "Fecha de la acción: {Action Date}",
+        "Representantes de la empresa: {Principals}"
+      ]
+    },
+    {
+      "id": "us_finra_inhabilitados",
+      "paquete": "PAQ_INHAB_FIN_INT",
+      "titulo": "Personas inhabilitadas por FINRA (EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "Financial Industry Regulatory Authority (finra.org)",
+      "opensanctions": "us_finra_barred",
+      "_nota": "Individuals Barred by FINRA: personas a las que el regulador autorregulado de casas de bolsa de EE. UU. prohibió trabajar en la industria de valores. Una sola tabla HTML de ~9,400 renglones con el número CRD (el identificador público de FINRA, el mismo de BrokerCheck) y el nombre en orden normal; los renglones con solo una letra son separadores y se descartan. La página no trae fecha ni motivo de cada inhabilitación.",
+      "url": "https://www.finra.org/rules-guidance/oversight-and-enforcement/individuals-barred-finra",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 7000,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "coincide": "^[0-9]+$"
+        },
+        {
+          "campo": "{#B}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#B}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "Inhabilitado(a) por FINRA para trabajar en la industria de valores de EE. UU.",
+      "id_original": "{#A}",
+      "notas": [
+        "Número CRD de FINRA (BrokerCheck): {#A}"
+      ]
+    },
+    {
+      "id": "us_ofac_multas",
+      "paquete": "PAQ_INHAB_FIN_INT",
+      "titulo": "Multas y acuerdos por violar sanciones (OFAC, Tesoro de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of the Treasury, Office of Foreign Assets Control (ofac.treasury.gov)",
+      "opensanctions": "us_ofac_enforcement_actions",
+      "_nota": "Civil Penalties and Enforcement Information: una tabla por año (fecha mm/dd/aaaa, nombre, número de sanciones y monto en dólares), desde 2003. La página principal trae el año en curso y enlaza los anteriores; se leen todas. OFAC anonimiza a muchas personas ('An Individual'): esos renglones no se toman. NO son designaciones: quien aparece aquí pagó una multa o llegó a un acuerdo, no está bloqueado.",
+      "url": "https://ofac.treasury.gov/civil-penalties-and-enforcement-information",
+      "url_desde": {
+        "todas": true,
+        "con_pagina": true,
+        "patron": "href=\"([^\"]*/civil-penalties-and-enforcement-information/[0-9]{4}-enforcement-information)\""
+      },
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 500,
+      "fechas_mes_primero": true,
+      "filtro": [
+        {
+          "campo": "{#B}",
+          "no_vacio": true
+        },
+        {
+          "campo": "{#B}",
+          "no_coincide": "^(?:an?\\s+|two\\s+|three\\s+)?(?:u\\.s\\.\\s+)?(?:individuals?|persons?|company|companies|entity|entities|total)\\b"
+        },
+        {
+          "campo": "{#A}",
+          "coincide": "[0-9]{4}"
+        }
+      ],
+      "nombre": [
+        "{#B}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{#B|re:\\b((?:inc|llc|l\\.l\\.c|ltd|limited|corp|corporation|company|co|gmbh|ag|s\\.a|sa|s\\.r\\.l|srl|b\\.v|bv|n\\.v|plc|llp|lp|l\\.p|bank|banco|n\\.a|group|holdings?|trust|airlines?|aviation|technolog(?:y|ies)|international|industries|enterprises?|systems|services|trading|logistics|electronics|associates|association|partners|fund|capital|securities|exchange|casino|club|credit union|university|institute|airways|shipping|petroleum|energy|laboratories|labs|manufacturing|engineering|corp\\.|incorporated|financial|insurance|investments?|brokerage|markets?|payments?|wallet|limitada|s\\.p\\.a|spa|a\\.s|oy|ab|kk|pte|pvt|jsc|ojsc|ooo|fze|fzco|fz-llc|establishment|organization|pt|bhd|sdn|tbk|computers?|foundation|ministry|government|department)\\b\\.?)}",
+        "lleno": "Entidad",
+        "vacio": "Persona"
+      },
+      "motivo": "Multa o acuerdo con OFAC por violar las sanciones de EE. UU. (no es una designación)",
+      "fecha_fuente": "{#A}",
+      "id_original": "{#A}|{#B}",
+      "notas": [
+        "Monto total: USD {#D}",
+        "Número de sanciones o acuerdos: {#C}"
+      ]
+    },
+    {
+      "id": "us_fincen_acciones",
+      "paquete": "PAQ_INHAB_FIN_INT",
+      "titulo": "Acciones de cumplimiento de FinCEN (Tesoro de EE. UU.)",
+      "pais": "Estados Unidos",
+      "publicador": "Financial Crimes Enforcement Network (fincen.gov)",
+      "opensanctions": "us_fincen_enforcement",
+      "_nota": "Tabla HTML de acciones de FinCEN contra instituciones financieras y personas por fallas en prevención de lavado de dinero (Bank Secrecy Act): acción ('In the Matter of X'), fecha mm/dd/aaaa, número de asunto y tipo de institución. Distinta de FINCEN_311 (medidas especiales contra jurisdicciones e instituciones extranjeras), que es lista aparte.",
+      "url": "https://www.fincen.gov/news/enforcement-actions",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 60,
+      "fechas_mes_primero": true,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A|re:^In the Matter of:?\\s+(?:the\\s+)?(.+)$}",
+        "{#A}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{#A|re:\\b((?:inc|llc|l\\.l\\.c|ltd|limited|corp|corporation|company|co|gmbh|ag|s\\.a|sa|s\\.r\\.l|srl|b\\.v|bv|n\\.v|plc|llp|lp|l\\.p|bank|banco|n\\.a|group|holdings?|trust|airlines?|aviation|technolog(?:y|ies)|international|industries|enterprises?|systems|services|trading|logistics|electronics|associates|association|partners|fund|capital|securities|exchange|casino|club|credit union|university|institute|airways|shipping|petroleum|energy|laboratories|labs|manufacturing|engineering|corp\\.|incorporated|financial|insurance|investments?|brokerage|markets?|payments?|wallet|limitada|s\\.p\\.a|spa|a\\.s|oy|ab|kk|pte|pvt|jsc|ojsc|ooo|fze|fzco|fz-llc|establishment|organization|pt|bhd|sdn|tbk|computers?|foundation|ministry|government|department)\\b\\.?)}",
+        "lleno": "Entidad",
+        "vacio": "Persona"
+      },
+      "motivo": "Acción de cumplimiento de FinCEN por fallas en prevención de lavado de dinero (Bank Secrecy Act)",
+      "fecha_fuente": "{#B}",
+      "id_original": "{#C}|{#A}",
+      "notas": [
+        "Número de asunto: {#C}",
+        "Tipo de institución: {#D}"
+      ]
+    },
+    {
+      "id": "us_state_altos_funcionarios",
+      "paquete": "PAQ_PEP_GOB_INT",
+      "titulo": "Altos funcionarios del Departamento de Estado de EE. UU.",
+      "pais": "Estados Unidos",
+      "publicador": "U.S. Department of State (state.gov)",
+      "opensanctions": "us_state_dept",
+      "_nota": "Directorio de biografías del Departamento de Estado: subsecretarios, secretarios adjuntos, directores de oficina y otros mandos, con su cargo y su oficina. Página HTML de 10 personas por página (/page/2/, /page/3/...). Los embajadores tienen su propio listado y no vienen aquí. Nombres 'Apellido, Nombre', se voltean.",
+      "url": "https://www.state.gov/biographies-list/",
+      "formato": "html",
+      "paginacion": {
+        "modo": "pagina",
+        "plantilla": "https://www.state.gov/biographies-list/page/{n}/",
+        "tam": 10,
+        "max": 80
+      },
+      "html": {
+        "bloque": "<li class=\"collection-result collection-result--biography[\\s\\S]*?</li>"
+      },
+      "minimo": 150,
+      "nombre": [
+        "{html|re:line-spacing\">\\s*([^<]+?)\\s*<}"
+      ],
+      "invertir_coma": true,
+      "tipo_sujeto": "Persona",
+      "motivo": [
+        "{html|re:biography-collection__description\">\\s*([^<]+?)\\s*<} (Departamento de Estado de EE. UU.)",
+        "Alto funcionario(a) del Departamento de Estado de EE. UU."
+      ],
+      "notas": [
+        "Oficina: {html|re:biography-collection__description\">[^<]*<[\\s\\S]*?biography-collection__description\">\\s*([^<]+?)\\s*<}"
+      ],
+      "id_original": "{html|re:href=\"https://www\\.state\\.gov/biographies/([^/\"]+)}"
     }
   ]
 }
