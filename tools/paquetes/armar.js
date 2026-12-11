@@ -30,6 +30,9 @@ const Motor = require("./motor.js");
 
 const [, , rutaCfg = "paquetes.json", dirData = "data",
   rutaEstado = path.join("data", "_mirror_fallas.json")] = process.argv;
+// Siempre se manda un User-Agent propio: state.gov (y otros sitios del
+// gobierno de EE. UU. detras de Akamai) responden 403 al "node" que pone
+// fetch por defecto, y 200 a este.
 const UA = "Mozilla/5.0 (compatible; pep-manager-mirror/1.0)";
 const HOY = new Date().toISOString().slice(0, 10);
 const AHORA = Math.floor(Date.now() / 1000);

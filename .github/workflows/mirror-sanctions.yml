@@ -538,7 +538,16 @@ jobs:
             echo "Sin cambios."
           else
             git commit -m "chore: espejo de listas de sanciones ($(date -u +%F))"
-            git push
+            # La corrida tarda ~20 min y en ese rato alguien puede subir otro
+            # commit (el 11-dic-2026 una sesion subio index.html justo en el
+            # segundo del push y se perdio el espejo entero). El bot solo toca
+            # data/, asi que rebasar encima de commits de codigo no choca.
+            for intento in 1 2 3 4 5; do
+              if git push; then break; fi
+              if [ "$intento" = 5 ]; then echo "::error::No se pudo hacer push tras 5 intentos"; exit 1; fi
+              sleep $((intento * 5))
+              git pull --rebase origin main
+            done
           fi
 
       # Va DESPUES del commit a proposito: asi los datos y el registro de fallas
