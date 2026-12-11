@@ -4,24 +4,9 @@
     "fallando_desde_ts": 1796917833,
     "ultimo_error": "curl fallo en https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json"
   },
-  "PAQ:eu_cor_members": {
-    "fallando_desde": "2026-12-11",
-    "fallando_desde_ts": 1796956376,
-    "ultimo_error": "fetch failed (ECONNREFUSED)"
-  },
   "PAQ:it_senate": {
     "fallando_desde": "2026-12-11",
     "fallando_desde_ts": 1796956376,
-    "ultimo_error": "HTTP 503 en https://dati.senato.it/sparql?query=PREFIX%20osr%3A%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E%20PREFIX%20foaf%3A%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2F%3E%20SELECT%20DISTINCT%20%3Fsenatore%20%3Fnome%20%3Fcognome%20%3Ftipo%20WHERE%20%7B%20%3Fsenatore%20a%20osr%3ASenatore%20.%20%3Fsenato"
-  },
-  "PAQ:lu_chamber": {
-    "fallando_desde": "2026-12-11",
-    "fallando_desde_ts": 1796956376,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:lu_bourgmestres": {
-    "fallando_desde": "2026-12-11",
-    "fallando_desde_ts": 1796956376,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+    "ultimo_error": "HTTP 403 en https://dati.senato.it/sparql?query=PREFIX%20osr%3A%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E%20PREFIX%20foaf%3A%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2F%3E%20SELECT%20DISTINCT%20%3Fsenatore%20%3Fnome%20%3Fcognome%20%3Ftipo%20WHERE%20%7B%20%3Fsenatore%20a%20osr%3ASenatore%20.%20%3Fsenato"
   }
 }
