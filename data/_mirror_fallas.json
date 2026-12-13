@@ -14,9 +14,9 @@
     "fallando_desde_ts": 1797031367,
     "ultimo_error": "fetch failed (ECONNREFUSED)"
   },
-  "ESP:CA_TERROR": {
-    "fallando_desde": "2026-12-11",
-    "fallando_desde_ts": 1797031692,
-    "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
+  "PAQ:hn_legislature": {
+    "fallando_desde": "2026-12-13",
+    "fallando_desde_ts": 1797123957,
+    "ultimo_error": "HTTP 401 en https://congresonacional.hn/api/matizzo/diputados"
   }
 }
