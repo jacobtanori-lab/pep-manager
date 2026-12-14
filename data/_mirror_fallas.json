@@ -14,9 +14,9 @@
     "fallando_desde_ts": 1797031367,
     "ultimo_error": "fetch failed (ECONNREFUSED)"
   },
-  "PAQ:hn_legislature": {
-    "fallando_desde": "2026-12-13",
-    "fallando_desde_ts": 1797123957,
-    "ultimo_error": "HTTP 401 en https://congresonacional.hn/api/matizzo/diputados"
+  "PAQ:ga_national_assembly": {
+    "fallando_desde": "2026-12-14",
+    "fallando_desde_ts": 1797209128,
+    "ultimo_error": "HTTP 500 en https://www.assemblee-nationale.ga/wp-json/wp/v2/depute?per_page=100&legislatures=30&page=1"
   }
 }
