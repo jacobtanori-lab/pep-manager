@@ -9,14 +9,24 @@
     "fallando_desde_ts": 1796956376,
     "ultimo_error": "HTTP 403 en https://dati.senato.it/sparql?query=PREFIX%20osr%3A%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E%20PREFIX%20foaf%3A%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2F%3E%20SELECT%20DISTINCT%20%3Fsenatore%20%3Fnome%20%3Fcognome%20%3Ftipo%20WHERE%20%7B%20%3Fsenatore%20a%20osr%3ASenatore%20.%20%3Fsenato"
   },
-  "PAQ:eu_cor_members": {
-    "fallando_desde": "2026-12-11",
-    "fallando_desde_ts": 1797031367,
-    "ultimo_error": "fetch failed (ECONNREFUSED)"
+  "PAQ:be_walloon_parliament": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
-  "PAQ:ga_national_assembly": {
-    "fallando_desde": "2026-12-14",
-    "fallando_desde_ts": 1797209128,
-    "ultimo_error": "HTTP 500 en https://www.assemblee-nationale.ga/wp-json/wp/v2/depute?per_page=100&legislatures=30&page=1"
+  "PAQ:tw_legislature": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
+    "ultimo_error": "fetch failed (ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED)"
+  },
+  "PAQ:ga_senate": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:us_occ_prohibiciones": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
+    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
   }
 }
