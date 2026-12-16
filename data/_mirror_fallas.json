@@ -14,11 +14,6 @@
     "fallando_desde_ts": 1797315760,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
-  "PAQ:tw_legislature": {
-    "fallando_desde": "2026-12-15",
-    "fallando_desde_ts": 1797315760,
-    "ultimo_error": "fetch failed (ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED)"
-  },
   "PAQ:ga_senate": {
     "fallando_desde": "2026-12-15",
     "fallando_desde_ts": 1797315760,
