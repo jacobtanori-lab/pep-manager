@@ -14,14 +14,34 @@
     "fallando_desde_ts": 1797315760,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
-  "PAQ:ga_senate": {
-    "fallando_desde": "2026-12-15",
-    "fallando_desde_ts": 1797315760,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
   "PAQ:us_occ_prohibiciones": {
     "fallando_desde": "2026-12-15",
     "fallando_desde_ts": 1797315760,
     "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
+  },
+  "OFAC_NONSDN": {
+    "fallando_desde": "2026-12-16",
+    "fallando_desde_ts": 1797448657,
+    "ultimo_error": "respuesta vacia"
+  },
+  "PAQ:be_fod_national": {
+    "fallando_desde": "2026-12-16",
+    "fallando_desde_ts": 1797449442,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:us_bis_solicitantes_boicot": {
+    "fallando_desde": "2026-12-16",
+    "fallando_desde_ts": 1797449442,
+    "ultimo_error": "HTTP 500 en https://www.bis.gov/OAC"
+  },
+  "PAQ:us_bis_violaciones_exportacion": {
+    "fallando_desde": "2026-12-16",
+    "fallando_desde_ts": 1797449442,
+    "ultimo_error": "The operation was aborted due to timeout"
+  },
+  "PAQ:us_bis_antiboicot": {
+    "fallando_desde": "2026-12-16",
+    "fallando_desde_ts": 1797449442,
+    "ultimo_error": "HTTP 500 en https://www.bis.gov/about-bis/bis-leadership-and-offices/OAC/alleged-antiboycott-violations"
   }
 }
