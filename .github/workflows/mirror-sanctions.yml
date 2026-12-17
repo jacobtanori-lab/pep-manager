@@ -88,6 +88,51 @@ jobs:
               | LC_ALL=C sort | sha256sum | cut -d' ' -f1
           }
 
+          # Un HTTP 200 NO garantiza que llego el archivo. El 17-dic-2026
+          # webgate.ec.europa.eu contesto su pagina "Server temporarily
+          # unavailable" con codigo 200 y tipo text/html: --fail no vio nada,
+          # el archivo no venia vacio y la huella era distinta, asi que el
+          # espejo piso las 32 MB del XML de la UE con 40 KB de HTML, lo marco
+          # como OK y lo empujo. La app sirvio una lista rota hasta que alguien
+          # lo noto a ojo. De ahi estas dos guardas, las dos necesarias:
+          #
+          #   - FORMA: el contenido tiene que parecerse al formato que declara
+          #     el campo file. Atrapa la pagina de error aunque no haya copia
+          #     previa con que compararla.
+          #   - DERRUMBE: si ya hay copia guardada y la nueva mide menos de la
+          #     MITAD, no se pisa. Cubre truncados y respuestas a medias que si
+          #     tienen la forma correcta (una pagina de error en JSON, p. ej.).
+          #
+          # En los dos casos se conserva la copia previa y se marca falla, que
+          # es lo que hace que el paso de frescura lo ponga en ROJO si dura.
+          # Si alguna vez una fuente se encoge a la mitad DE VERDAD, el espejo
+          # se va a plantar: para aceptarlo hay que borrar data/<file>.gz a
+          # mano, y entonces no hay copia previa contra la cual derrumbarse.
+          forma_ok() {
+            archivo="$1"; ext="$2"
+            # Pagina HTML donde se esperaba otra cosa: el caso de la UE.
+            # OJO: aqui NO se pueden borrar todos los espacios, solo los de la
+            # izquierda. Borrarlos todos convierte "<!DOCTYPE html>" en
+            # "<!DOCTYPEhtml>" y entonces el patron no casa nunca, que fue
+            # justo lo que hizo pasar esta guarda su primera prueba.
+            case "$ext" in
+              html|htm) ;;
+              *)
+                arranque=$(head -c 2048 "$archivo" | tr -d '\0' \
+                             | tr '\r\n\t' '   ' | sed -E 's/^ +//' \
+                             | tr 'A-Z' 'a-z')
+                case "$arranque" in
+                  "<!doctype html"*|"<html"*|"<!doctype"*) return 1 ;;
+                esac
+                ;;
+            esac
+            case "$ext" in
+              xml)  head -c 2048 "$archivo" | grep -qE '<\?xml|<[A-Za-z]' || return 1 ;;
+              json) head -c 2048 "$archivo" | tr -d ' \t\r\n' | grep -qE '^[[{]' || return 1 ;;
+            esac
+            return 0
+          }
+
           # exito -> borra el marcador de falla (si lo habia)
           marcar_ok() {
             jq --arg id "$1" 'del(.[$id])' "$ESTADO" > "$TMP_ESTADO" && mv "$TMP_ESTADO" "$ESTADO"
@@ -165,22 +210,38 @@ jobs:
             echo "Descargando $id -> data/$file.gz"
             if curl -L --fail --silent --show-error --retry 3 --max-time "$mt" \
                  -A "$ua" -o "data/$file.tmp" "$url"; then
-              if [ -s "data/$file.tmp" ] && [ -s "data/$file.gz" ] && \
-                 [ "$(huella < "data/$file.tmp")" = "$(gzip -dc "data/$file.gz" | huella)" ]; then
+              ext="${file##*.}"
+              n_nuevo=0
+              [ -f "data/$file.tmp" ] && n_nuevo=$(wc -c < "data/$file.tmp")
+              n_previo=0
+              [ -s "data/$file.gz" ] && n_previo=$(gzip -dc "data/$file.gz" | wc -c)
+              # Se arma ANTES de borrar el .tmp, para poder citarlo en la falla.
+              cabeza=$(head -c 120 "data/$file.tmp" 2>/dev/null | tr -d '\0' | tr '\n\r\t' '   ')
+
+              if [ "$n_nuevo" -eq 0 ]; then
+                echo "::warning::$id vacio; se conserva la copia previa"
+                rm -f "data/$file.tmp"
+                marcar_falla "$id" "respuesta vacia"
+              elif ! forma_ok "data/$file.tmp" "$ext"; then
+                echo "::warning::$id: HTTP 200 pero el contenido no tiene forma de $ext; se conserva la copia previa"
+                rm -f "data/$file.tmp"
+                marcar_falla "$id" "HTTP 200 con contenido que no es $ext: $cabeza"
+              elif [ "$n_previo" -gt 0 ] && [ $((n_nuevo * 2)) -lt "$n_previo" ]; then
+                echo "::warning::$id: la copia nueva mide $n_nuevo bytes contra $n_previo guardados (menos de la mitad); se conserva la previa"
+                rm -f "data/$file.tmp"
+                marcar_falla "$id" "derrumbe de tamano: $n_nuevo bytes contra $n_previo guardados"
+              elif [ "$n_previo" -gt 0 ] && \
+                   [ "$(huella < "data/$file.tmp")" = "$(gzip -dc "data/$file.gz" | huella)" ]; then
                 # Mismos datos que la copia guardada: NO se reescribe, asi no
                 # hay commit ni otra copia completa en el historial de git.
                 echo "SIN CAMBIOS $id (mismos datos; solo cambio el orden o la marca de fecha)"
                 rm -f "data/$file.tmp"
                 marcar_ok "$id"
-              elif [ -s "data/$file.tmp" ]; then
+              else
                 gzip -9 -nc "data/$file.tmp" > "data/$file.gz"
                 rm -f "data/$file.tmp" "data/$file"
-                echo "OK $id -> data/$file.gz ($(wc -c < "data/$file.gz") bytes)"
+                echo "OK $id -> data/$file.gz ($(wc -c < "data/$file.gz") bytes, $n_nuevo en claro)"
                 marcar_ok "$id"
-              else
-                echo "::warning::$id vacio; se conserva la copia previa"
-                rm -f "data/$file.tmp"
-                marcar_falla "$id" "respuesta vacia"
               fi
             else
               echo "::warning::Fallo $id ($url); se conserva la copia previa"

@@ -4,24 +4,29 @@
     "fallando_desde_ts": 1796917833,
     "ultimo_error": "curl fallo en https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json"
   },
-  "PAQ:be_walloon_parliament": {
-    "fallando_desde": "2026-12-15",
-    "fallando_desde_ts": 1797315760,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:us_occ_prohibiciones": {
-    "fallando_desde": "2026-12-15",
-    "fallando_desde_ts": 1797315760,
-    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
-  },
   "PAQ:be_fod_national": {
     "fallando_desde": "2026-12-16",
     "fallando_desde_ts": 1797449442,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:be_walloon_parliament": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
   "PAQ:pt_parliament": {
     "fallando_desde": "2026-12-17",
     "fallando_desde_ts": 1797522570,
     "ultimo_error": "HTTP 503 en https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx?t=57465a4a5353424d5a576470633278686448567959513d3d&Path=GNus43fMJ9b4Ep5lw%2fZsj%2fxQONw%2bjV7SSD%2fw9Lgv%2bvavfaeu%2bwcgSvryCDhTE5SJxLs84fCdOBSlqOqz3NZdvo6KbuGTQyyTuS%2bgIluO50TPOfc8V1xpfZJoCToq7UkhVs4QJpi%2fqFdic%2fdRy"
+  },
+  "PAQ:us_occ_prohibiciones": {
+    "fallando_desde": "2026-12-15",
+    "fallando_desde_ts": 1797315760,
+    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
+  },
+  "UE": {
+    "fallando_desde": "2026-12-17",
+    "fallando_desde_ts": 1797523093,
+    "ultimo_error": "HTTP 200 con contenido que no es xml: <!DOCTYPE html> <html lang=\"en\" class=\"no-js\">   <head>     <meta charset=\"utf-8\" />     <title>Server temporarily unavailable</title>"
   }
 }
