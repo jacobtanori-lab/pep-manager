@@ -50,6 +50,15 @@ concurrency:
 # 30 dias para TODAS: un mes es lo que el usuario acepta de atraso en una lista
 # de screening. Se puede subir o bajar por lista con `max_dias_captura` en
 # sanctions-sources.json, pero hoy ninguna lo usa: las 7 van al mismo tope.
+#
+# `max_dias_sin_exito` es lo mismo para las AUTOMATICAS: afloja la tolerancia
+# de UNA fuente sin tocar la global. Existe porque subir MAX_DIAS_SIN_EXITO
+# dejaria ciegas a las otras 25 listas, que es exactamente como SFP se congelo
+# de jul a nov-2026 sin que nadie se enterara. Si una fuente necesita mas
+# correa, se le da a ella sola y el motivo queda escrito en su campo `nota`.
+# Aflojar NO la vuelve silenciosa: por debajo del tope sigue saliendo un
+# ::warning:: en cada corrida y la tabla del resumen sigue diciendo cuantos
+# dias lleva. Lo unico que cambia es cuando el job se pone en ROJO.
 env:
   MAX_DIAS_SIN_EXITO: "7"
   MAX_DIAS_CAPTURA: "30"
@@ -642,6 +651,13 @@ jobs:
               cap=$(gzip -dc "data/$archivo.gz" 2>/dev/null | jq -r '.captured // empty' 2>/dev/null || true)
             fi
 
+            # Tolerancia POR FUENTE para las automaticas (ver el comentario de
+            # los env). Las que no estan en sanctions-sources.json -- FBI,
+            # CIA_WL, DFAT y las PAQ:* -- no encuentran nada aqui y caen al
+            # tope global, que es lo que se quiere.
+            tope_exito=$(jq -r --arg id "$id" '.[] | select(.lista_id==$id) | .max_dias_sin_exito // empty' sanctions-sources.json)
+            [ -n "$tope_exito" ] || tope_exito="$MAX_DIAS_SIN_EXITO"
+
             # Espejos RASPADOS: los arma tools/espejos/armar.js, que anota sus
             # fallas con la llave ESP:<id>. Se vigilan POR ESA FALLA, igual que
             # las descargas, y NO por el campo `captured`.
@@ -663,13 +679,13 @@ jobs:
               fecha=$(jq -r --arg k "ESP:$id" '.[$k].fallando_desde // "?"' "$ESTADO")
               err=$(jq -r --arg k "ESP:$id" '.[$k].ultimo_error // ""' "$ESTADO")
               dias=$(( (AHORA - desde) / 86400 ))
-              if [ "$dias" -ge "$MAX_DIAS_SIN_EXITO" ]; then
+              if [ "$dias" -ge "$tope_exito" ]; then
                 echo "| $id | **RASPADO FALLANDO $dias d** (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
-                echo "::error::$id lleva $dias dias sin que tools/espejos/armar.js pueda armarlo (falla desde $fecha). $err"
+                echo "::error::$id lleva $dias dias sin que tools/espejos/armar.js pueda armarlo (falla desde $fecha; tolerancia $tope_exito d). $err"
                 duros=$((duros + 1))
               else
                 echo "| $id | raspado fallando $dias d (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
-                echo "::warning::$id no se pudo armar; lleva $dias dias fallando (tolerancia: $MAX_DIAS_SIN_EXITO d). $err"
+                echo "::warning::$id no se pudo armar; lleva $dias dias fallando (tolerancia: $tope_exito d). $err"
               fi
               continue
             fi
@@ -708,21 +724,23 @@ jobs:
             fecha=$(jq -r --arg id "$id" '.[$id].fallando_desde // "?"' "$ESTADO")
             err=$(jq -r --arg id "$id" '.[$id].ultimo_error // ""' "$ESTADO")
             dias=$(( (AHORA - desde) / 86400 ))
-            if [ "$dias" -ge "$MAX_DIAS_SIN_EXITO" ]; then
+            if [ "$dias" -ge "$tope_exito" ]; then
               echo "| $id | **FALLANDO $dias d** (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
-              echo "::error::$id lleva $dias dias sin actualizarse (falla desde $fecha). $err"
+              echo "::error::$id lleva $dias dias sin actualizarse (falla desde $fecha; tolerancia $tope_exito d). $err"
               duros=$((duros + 1))
             else
-              echo "| $id | fallando $dias d (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
-              echo "::warning::$id fallo; lleva $dias dias sin exito (tolerancia: $MAX_DIAS_SIN_EXITO d). $err"
+              echo "| $id | fallando $dias d de $tope_exito (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning::$id fallo; lleva $dias dias sin exito (tolerancia: $tope_exito d). $err"
             fi
           done
 
           if [ "$duros" -gt 0 ]; then
             echo "$duros fuente(s) rebasaron su tolerancia: $MAX_DIAS_SIN_EXITO dias sin"
-            echo "descarga buena, o $MAX_DIAS_CAPTURA dias desde la captura en los espejos manuales."
+            echo "descarga buena (o los que fije max_dias_sin_exito en esa fuente), o"
+            echo "$MAX_DIAS_CAPTURA dias desde la captura en los espejos manuales."
             echo "El espejo sigue sirviendo la copia vieja, pero la fuente necesita atencion."
             exit 1
           fi
-          echo "Todo dentro de tolerancia: $MAX_DIAS_SIN_EXITO dias sin exito en las automaticas,"
+          echo "Todo dentro de tolerancia: $MAX_DIAS_SIN_EXITO dias sin exito en las automaticas"
+          echo "(salvo las que fijen su propio max_dias_sin_exito),"
           echo "$MAX_DIAS_CAPTURA dias desde la captura en las manuales."
