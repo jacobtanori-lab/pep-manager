@@ -59,9 +59,20 @@ concurrency:
 # Aflojar NO la vuelve silenciosa: por debajo del tope sigue saliendo un
 # ::warning:: en cada corrida y la tabla del resumen sigue diciendo cuantos
 # dias lleva. Lo unico que cambia es cuando el job se pone en ROJO.
+#
+# MAX_FALLAS_SIMULTANEAS: cuantas fuentes pueden estar caidas A LA VEZ antes
+# de poner el job en ROJO, sin importar desde cuando lleve cada una. Es la
+# otra mitad de lo anterior: los topes por antiguedad ven UNA fuente que se
+# muere despacio, y son ciegos a un apagon que tumba un tercio del espejo de
+# golpe, porque recien caidas todas van por debajo de su tope. El 17-dic-2026
+# las fallas pasaron de 5 a 16 en una sola corrida y el job salio VERDE.
+# 10 con 130 fuentes vigiladas: el doble del ruido normal (3 a 5 timeouts
+# sueltos por corrida) y bastante por debajo de aquellas 16. Si el espejo
+# crece mucho, este numero se revisa; no se escala solo.
 env:
   MAX_DIAS_SIN_EXITO: "7"
   MAX_DIAS_CAPTURA: "30"
+  MAX_FALLAS_SIMULTANEAS: "10"
   UA_POR_DEFECTO: "pep-manager-mirror/1.0"
   ESTADO: "data/_mirror_fallas.json"
 
@@ -635,6 +646,9 @@ jobs:
           ids="$(jq -r '.[].lista_id' sanctions-sources.json) FBI CIA_WL DFAT"
           ids="$ids $(jq -r '.fuentes[] | select(.desactivada != true) | "PAQ:" + .id' paquetes.json)"
           duros=0
+          # Fuentes con una falla VIVA, las cuente o no como dura. La guarda
+          # por numero de caidas simultaneas vive al final del paso.
+          fallando=0
           {
             echo "### Frescura del espejo"
             echo ""
@@ -679,6 +693,7 @@ jobs:
               fecha=$(jq -r --arg k "ESP:$id" '.[$k].fallando_desde // "?"' "$ESTADO")
               err=$(jq -r --arg k "ESP:$id" '.[$k].ultimo_error // ""' "$ESTADO")
               dias=$(( (AHORA - desde) / 86400 ))
+              fallando=$((fallando + 1))
               if [ "$dias" -ge "$tope_exito" ]; then
                 echo "| $id | **RASPADO FALLANDO $dias d** (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
                 echo "::error::$id lleva $dias dias sin que tools/espejos/armar.js pueda armarlo (falla desde $fecha; tolerancia $tope_exito d). $err"
@@ -724,6 +739,7 @@ jobs:
             fecha=$(jq -r --arg id "$id" '.[$id].fallando_desde // "?"' "$ESTADO")
             err=$(jq -r --arg id "$id" '.[$id].ultimo_error // ""' "$ESTADO")
             dias=$(( (AHORA - desde) / 86400 ))
+            fallando=$((fallando + 1))
             if [ "$dias" -ge "$tope_exito" ]; then
               echo "| $id | **FALLANDO $dias d** (desde $fecha) - $err |" >> "$GITHUB_STEP_SUMMARY"
               echo "::error::$id lleva $dias dias sin actualizarse (falla desde $fecha; tolerancia $tope_exito d). $err"
@@ -734,13 +750,37 @@ jobs:
             fi
           done
 
-          if [ "$duros" -gt 0 ]; then
-            echo "$duros fuente(s) rebasaron su tolerancia: $MAX_DIAS_SIN_EXITO dias sin"
-            echo "descarga buena (o los que fije max_dias_sin_exito en esa fuente), o"
-            echo "$MAX_DIAS_CAPTURA dias desde la captura en los espejos manuales."
-            echo "El espejo sigue sirviendo la copia vieja, pero la fuente necesita atencion."
+          # Guarda por NUMERO de fuentes caidas a la vez, aparte de los topes
+          # por antiguedad (ver el comentario de los env). Se cuentan las que
+          # tienen una falla VIVA, sin mirar desde cuando: lo que se vigila
+          # aqui es cuanto del espejo esta caido AHORA. Por eso la cuenta no
+          # se reinicia al dia siguiente: 16 caidas siguen siendo 16 el martes.
+          # Los espejos MANUALES no entran: nadie intenta descargarlos, asi que
+          # no producen fallas; a esos los cuida el campo captured.
+          masivo=0
+          if [ "$fallando" -gt "$MAX_FALLAS_SIMULTANEAS" ]; then
+            echo "| (conjunto) | **$fallando FUENTES CAIDAS A LA VEZ**, tope $MAX_FALLAS_SIMULTANEAS |" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$fallando fuentes estan fallando a la vez y el tope son $MAX_FALLAS_SIMULTANEAS. Tantas juntas rara vez son tantas fuentes muertas: revisar primero la red del runner y los bloqueos por IP."
+            masivo=1
+          else
+            echo "| (conjunto) | $fallando caidas de $MAX_FALLAS_SIMULTANEAS toleradas |" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ "$duros" -gt 0 ] || [ "$masivo" -eq 1 ]; then
+            if [ "$duros" -gt 0 ]; then
+              echo "$duros fuente(s) rebasaron su tolerancia: $MAX_DIAS_SIN_EXITO dias sin"
+              echo "descarga buena (o los que fije max_dias_sin_exito en esa fuente), o"
+              echo "$MAX_DIAS_CAPTURA dias desde la captura en los espejos manuales."
+              echo "El espejo sigue sirviendo la copia vieja, pero la fuente necesita atencion."
+            fi
+            if [ "$masivo" -eq 1 ]; then
+              echo "$fallando fuentes caidas a la vez, por encima de las $MAX_FALLAS_SIMULTANEAS toleradas."
+              echo "Por separado puede que ninguna rebase su tolerancia, pero juntas son"
+              echo "demasiado espejo caido como para dejarlo pasar en verde."
+            fi
             exit 1
           fi
           echo "Todo dentro de tolerancia: $MAX_DIAS_SIN_EXITO dias sin exito en las automaticas"
           echo "(salvo las que fijen su propio max_dias_sin_exito),"
-          echo "$MAX_DIAS_CAPTURA dias desde la captura en las manuales."
+          echo "$MAX_DIAS_CAPTURA dias desde la captura en las manuales,"
+          echo "y $fallando fuentes caidas a la vez de $MAX_FALLAS_SIMULTANEAS toleradas."

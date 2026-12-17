@@ -232,6 +232,39 @@ Dos cosas que valen para las siete:
     reportar una falla. Quien arme ese archivo **tiene que escribir
     `captured`**: si falta, el job se pone en rojo a propósito.
 
+#### Cuándo el job se pone en rojo
+
+El espejo conserva la copia previa cuando una fuente falla, así que **fallar no
+rompe nada en el acto**: la app sigue sirviendo datos. El riesgo es el opuesto,
+que se congele en silencio. Por eso el último paso del Action vigila dos cosas
+distintas, y cualquiera de las dos pone el job en rojo:
+
+| Guarda | Qué mira | Tope |
+|---|---|---|
+| **Antigüedad** | cuántos días lleva *cada* fuente sin una descarga buena (o, en el manual, desde su `captured`) | `MAX_DIAS_SIN_EXITO` 7 d, ajustable por fuente con `max_dias_sin_exito`; `MAX_DIAS_CAPTURA` 30 d con `max_dias_captura` |
+| **Cantidad** | cuántas fuentes están caídas **a la vez**, sin importar desde cuándo | `MAX_FALLAS_SIMULTANEAS` 10 |
+
+La segunda existe porque la primera es ciega a un apagón. Los topes por
+antigüedad están pensados para **una** fuente que se muere despacio; cuando algo
+tumba un tercio del espejo de golpe, todas las caídas son de hoy y ninguna
+rebasa su tope. El **17-dic-2026** las fallas pasaron de 5 a 16 en una sola
+corrida —Suiza, Australia, tres de Brasil, Corea, Hong Kong, Congo, Qatar y dos
+de Ucrania, todas con éxito 90 minutos antes— y el job salió **verde**. Ninguna
+copia se perdió, pero nadie se enteró.
+
+Detalles que importan:
+
+- Se cuentan las fuentes con una falla **viva** (su entrada sigue en
+  `data/_mirror_fallas.json`), sin mirar la antigüedad. Así la cuenta **no se
+  reinicia** al día siguiente: 16 caídas siguen siendo 16 el martes.
+- Los espejos **manuales** no suman a esa cuenta: nadie intenta descargarlos, así
+  que no producen fallas. A esos los cuida `captured`.
+- Tantas fuentes juntas rara vez son tantas fuentes muertas. Lo primero que hay
+  que mirar es **la red del runner y los bloqueos por IP**, no las fuentes.
+- El tope es absoluto, no un porcentaje: 10 sobre las ~130 vigiladas es el doble
+  del ruido normal (3 a 5 timeouts sueltos por corrida). **Si el espejo crece
+  mucho hay que revisar el número**, porque no se escala solo.
+
 #### Paquetes: muchas fuentes chicas en una sola lista
 
 Desde el 30-nov-2026 hay además **paquetes** (5 al 11-dic-2026; 35 listas en total). Un paquete es una
