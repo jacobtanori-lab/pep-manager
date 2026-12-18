@@ -17,22 +17,17 @@
   "PAQ:us_occ_prohibiciones": {
     "fallando_desde": "2026-12-15",
     "fallando_desde_ts": 1797315760,
-    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
   "UE": {
     "fallando_desde": "2026-12-17",
     "fallando_desde_ts": 1797523093,
-    "ultimo_error": "HTTP 200 con contenido que no es xml: <!DOCTYPE html> <html lang=\"en\" class=\"no-js\">   <head>     <meta charset=\"utf-8\" />     <title>Server temporarily unava"
+    "ultimo_error": "curl fallo en https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
   },
   "CH_SECO": {
     "fallando_desde": "2026-12-17",
     "fallando_desde_ts": 1797528215,
     "ultimo_error": "curl fallo en https://www.sesam.search.admin.ch/sesam-search-web/pages/downloadXmlGesamtliste.xhtml?lang=en&action=downloadXmlGesamtlisteAction"
-  },
-  "DFAT": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528973,
-    "ultimo_error": "descarga fallo"
   },
   "PAQ:br_federal_senate": {
     "fallando_desde": "2026-12-17",
@@ -64,19 +59,64 @@
     "fallando_desde_ts": 1797528977,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
   },
-  "PAQ:ua_sfms_personas": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
-  },
-  "PAQ:ua_sfms_entidades": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
-  },
   "PAQ:br_slavery": {
     "fallando_desde": "2026-12-17",
     "fallando_desde_ts": 1797528977,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "OFAC_SDN": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797608217,
+    "ultimo_error": "curl fallo en https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML"
+  },
+  "OFAC_NONSDN": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797608217,
+    "ultimo_error": "curl fallo en https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONSOLIDATED.XML"
+  },
+  "CA_SEMA": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797608217,
+    "ultimo_error": "curl fallo en https://www.international.gc.ca/world-monde/assets/office_docs/international_relations-relations_internationales/sanctions/sema-lmes.xml"
+  },
+  "PAQ:hn_legislature": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "HTTP 401 en https://congresonacional.hn/api/matizzo/diputados"
+  },
+  "PAQ:ee_riigikogu": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:ar_senado": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:pt_parliament": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "HTTP 403 en https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx?t=57465a4a5353424d5a576470633278686448567959513d3d&Path=GNus43fMJ9b4Ep5lw%2fZsj%2fxQONw%2bjV7SSD%2fw9Lgv%2bvavfaeu%2bwcgSvryCDhTE5SJxLs84fCdOBSlqOqz3NZdvo6KbuGTQyyTuS%2bgIluO50TPOfc8V1xpfZJoCToq7UkhVs4QJpi%2fqFdic%2fdRy"
+  },
+  "PAQ:my_moha_individuals": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:my_moha_groups": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:id_dttot_nacional": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611083,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "ESP:CA_TERROR": {
+    "fallando_desde": "2026-12-18",
+    "fallando_desde_ts": 1797611765,
+    "ultimo_error": "no se pudo bajar https://www.publicsafety.gc.ca/cnt/_xml/lstd-ntts-eng.xml: fetch failed"
   }
 }
