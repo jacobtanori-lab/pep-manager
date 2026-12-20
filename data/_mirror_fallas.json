@@ -7,7 +7,7 @@
   "PAQ:be_fod_national": {
     "fallando_desde": "2026-12-16",
     "fallando_desde_ts": 1797449442,
-    "ultimo_error": "fetch failed (ECONNRESET)"
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
   "PAQ:be_walloon_parliament": {
     "fallando_desde": "2026-12-15",
@@ -17,42 +17,12 @@
   "PAQ:us_occ_prohibiciones": {
     "fallando_desde": "2026-12-15",
     "fallando_desde_ts": 1797315760,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
   },
   "UE": {
     "fallando_desde": "2026-12-17",
     "fallando_desde_ts": 1797523093,
     "ultimo_error": "curl fallo en https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
-  },
-  "PAQ:br_federal_senate": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:kr_assembly": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:hk_legco": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
-  },
-  "PAQ:br_chamber_deputies": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:cd_national_assembly": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
-  },
-  "PAQ:br_slavery": {
-    "fallando_desde": "2026-12-17",
-    "fallando_desde_ts": 1797528977,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
   },
   "PAQ:pt_parliament": {
     "fallando_desde": "2026-12-18",
@@ -62,51 +32,31 @@
   "PAQ:my_moha_individuals": {
     "fallando_desde": "2026-12-18",
     "fallando_desde_ts": 1797611083,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
+    "ultimo_error": "HTTP 404 en https://www.moha.gov.my/utama/index.php/en/component/content/article/350-list-of-ministries-of-home-affairs"
   },
   "PAQ:my_moha_groups": {
     "fallando_desde": "2026-12-18",
     "fallando_desde_ts": 1797611083,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
+    "ultimo_error": "HTTP 404 en https://www.moha.gov.my/utama/index.php/en/component/content/article/350-list-of-ministries-of-home-affairs"
   },
   "PAQ:eu_cor_members": {
     "fallando_desde": "2026-12-19",
     "fallando_desde_ts": 1797692653,
     "ultimo_error": "fetch failed (ECONNREFUSED)"
   },
-  "PAQ:id_dpd": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://service.dpd.go.id/anggota/api/v1/member/public/profile"
-  },
-  "PAQ:pl_sejm": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "HTTP 502 en https://api.sejm.gov.pl/sejm/term10/MP"
-  },
-  "PAQ:uy_pep": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:sa_pcct_individuals": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "El archivo no es un XLSX (ZIP) valido."
-  },
-  "PAQ:sa_pcct_entities": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "El archivo no es un XLSX (ZIP) valido."
-  },
-  "PAQ:br_bcb_disqualified_persons": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://olinda.bcb.gov.br/olinda/servico/Gepad_QuadrosGeraisInternet/versao/v1/odata/QuadroGeralInabilitados"
-  },
   "PAQ:us_ofac_multas": {
     "fallando_desde": "2026-12-19",
     "fallando_desde_ts": 1797692653,
     "ultimo_error": "No encontre ningun enlace en https://ofac.treasury.gov/civil-penalties-and-enforcement-information con el patron href=\"([^\"]*/civil-penalties-and-enforcement-information/[0-9]{4}-enforcement-information)\""
+  },
+  "PAQ:fr_assemblee_hatvp": {
+    "fallando_desde": "2026-12-20",
+    "fallando_desde_ts": 1797779700,
+    "ultimo_error": "HTTP 503 en https://www.hatvp.fr/livraison/opendata/liste.csv"
+  },
+  "PAQ:za_mm_officials": {
+    "fallando_desde": "2026-12-20",
+    "fallando_desde_ts": 1797779700,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   }
 }
