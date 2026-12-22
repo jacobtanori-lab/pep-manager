@@ -637,13 +637,23 @@
       <!-- ===================== SECCIÓN LISTAS INTERNACIONALES ===================== -->
       <div id="seccionListas" class="hidden">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200">
-            <h2 class="text-lg font-semibold text-slate-900">Listas internacionales de sanciones</h2>
-            <p class="text-xs text-slate-500">
-              Configuración en <code class="bg-slate-100 px-1 rounded">CAT_Listas</code> ·
-              archivo separado <code class="bg-slate-100 px-1 rounded">listas_internacionales.xlsx</code>
-            </p>
+          <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Listas internacionales de sanciones</h2>
+              <p class="text-xs text-slate-500">
+                Configuración en <code class="bg-slate-100 px-1 rounded">CAT_Listas</code> ·
+                archivo separado <code class="bg-slate-100 px-1 rounded">listas_internacionales.xlsx</code>
+              </p>
+            </div>
+            <button id="btnActualizarTodas" type="button"
+              class="text-sm font-medium px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+              Actualizar todas
+            </button>
           </div>
+
+          <!-- Resultado de "Actualizar todas": una linea por lista que no se
+               pudo actualizar. Se queda visible hasta el siguiente lote. -->
+          <div id="listasLote" class="hidden mx-5 mt-5 rounded-lg border text-sm"></div>
 
           <!-- Indicador de carga de la configuración -->
           <div id="listasLoading" class="hidden p-12 flex flex-col items-center justify-center text-slate-500">
@@ -1378,6 +1388,8 @@
     $("searchCargos").addEventListener("input", (e) => renderCatalogoCargos(e.target.value));
 
     // Listas internacionales: cerrar panel de registros y buscar en vivo.
+    $("btnActualizarTodas").addEventListener("click", actualizarTodasLasListas);
+
     $("btnCerrarRegistrosLista").addEventListener("click", () => {
       $("registrosListaWrap").classList.add("hidden");
     });
@@ -5466,8 +5478,9 @@
       toastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
     }
 
+    let overlayPrefijo = "";
     function mostrarOverlay(mostrar, texto) {
-      if (texto) $("overlayText").textContent = texto;
+      if (texto) $("overlayText").textContent = overlayPrefijo + texto;
       $("overlay").classList.toggle("hidden", !mostrar);
     }
 
@@ -5693,16 +5706,21 @@
       return String(valor);
     }
 
+    // Excel puede devolver el booleano como true, "TRUE" o, en locale
+    // español, "VERDADERO". Aceptamos también sí/si/1/x por si se capturó
+    // como texto. Vive aquí, y no dentro del render, para que la tarjeta y
+    // "Actualizar todas" no puedan discrepar sobre qué lista está activa.
+    function listaActiva(lista) {
+      return lista.activa === true ||
+        ["true", "verdadero", "sí", "si", "1", "x"].includes(String(lista.activa).trim().toLowerCase());
+    }
+
     function renderListasCards() {
       const cont = $("listasCards");
       cont.innerHTML = "";
 
       catListas.forEach((lista) => {
-        // Excel puede devolver el booleano como true, "TRUE" o, en locale
-        // español, "VERDADERO". Aceptamos también sí/si/1/x por si se
-        // capturó como texto.
-        const activa = lista.activa === true ||
-          ["true", "verdadero", "sí", "si", "1", "x"].includes(String(lista.activa).trim().toLowerCase());
+        const activa = listaActiva(lista);
         const tieneAdaptador = !!obtenerAdaptador(lista);
 
         const card = document.createElement("div");
@@ -5740,6 +5758,9 @@
         // closures ya la tengan disponible al hacer clic).
         const statusEl = document.createElement("p");
         statusEl.className = "text-xs mt-2 text-slate-500";
+        // Con id para que "Actualizar todas" escriba en la tarjeta que toca
+        // mientras recorre. _index es el renglon en CAT_Listas: unico.
+        statusEl.id = "estatusLista-" + lista._index;
 
         const acciones = document.createElement("div");
         acciones.className = "flex items-center gap-2 flex-wrap";
@@ -5835,12 +5856,18 @@
     //   1) espejo en GitHub Pages (mismo origen, sin CORS) — el camino normal;
     //   2) la fuente original (suele fallar por CORS desde el navegador);
     //   3) si ambas fallan, se ofrece la subida manual.
-    async function actualizarLista(lista, statusEl) {
+    // Devuelve {ok:true, n} o {ok:false, motivo} en vez de solo pintar el
+    // estatus, para que "Actualizar todas" pueda armar su resumen. Con
+    // enLote=true no toca el overlay, no lanza toast, no escribe en la
+    // bitacora y no recarga las tarjetas: de todo eso se encarga el lote una
+    // sola vez al final (recargarlas en medio destruiria los statusEl de las
+    // demas tarjetas y releeria CAT_Listas una vez por lista).
+    async function actualizarLista(lista, statusEl, enLote = false) {
       const adaptador = obtenerAdaptador(lista);
       if (!adaptador) {
         statusEl.textContent = "No hay un adaptador de formato registrado para esta lista.";
         statusEl.className = "text-xs mt-2 text-red-600";
-        return;
+        return { ok: false, motivo: "no hay adaptador de formato registrado" };
       }
 
       const candidatos = [];
@@ -5852,7 +5879,7 @@
       if (candidatos.length === 0) {
         statusEl.textContent = "Esta lista no tiene formato ni url_fuente configurados en CAT_Listas.";
         statusEl.className = "text-xs mt-2 text-red-600";
-        return;
+        return { ok: false, motivo: "sin formato ni url_fuente en CAT_Listas" };
       }
 
       // Descargamos con fallback entre candidatos; el procesamiento se hace
@@ -5878,10 +5905,175 @@
         statusEl.textContent = "No se pudo descargar automáticamente (ni el espejo ni la fuente directa). " +
           "Si el GitHub Action aún no ha corrido, córrelo desde la pestaña Actions; o descarga el archivo " +
           "manualmente desde la URL y súbelo con \"Subir archivo manualmente\".";
-        return;
+        return { ok: false, motivo: "no se pudo descargar (ni el espejo ni la fuente directa)" };
       }
 
-      await procesarYEscribirLista(lista, texto, adaptador, statusEl);
+      return await procesarYEscribirLista(lista, texto, adaptador, statusEl, enLote);
+    }
+
+    // =============================================================
+    // ACTUALIZAR TODAS: recorre las listas activas y actualiza las que se
+    // puedan. Una fuente caida NO detiene el recorrido -- se anota y sigue --
+    // porque el objetivo es dejar al dia todo lo que si se pueda y revisar
+    // aparte lo que lleve tiempo fallando.
+    //
+    // Secuencial a proposito: todas las escrituras van al MISMO libro de
+    // Excel y dos a la vez se pisarian. Por eso tarda: son decenas de miles
+    // de filas y Excel se escribe de 500 en 500.
+    // =============================================================
+    let loteEnCurso = false;
+
+    // Las fallas que registro el espejo (data/_mirror_fallas.json, que el
+    // Action commitea). Sirve para decir, junto a la lista que fallo, desde
+    // cuando viene fallando la FUENTE. Si no se puede leer, no se anota nada:
+    // es informacion extra, no un requisito.
+    async function leerFallasDelEspejo() {
+      try {
+        const url = new URL("data/_mirror_fallas.json", window.location.href).href;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) return {};
+        return await resp.json();
+      } catch (_) {
+        return {};
+      }
+    }
+
+    // Dias que la fuente de esta lista lleva fallando en el espejo, o null.
+    // Solo para las listas que son su propio espejo: en los paquetes la llave
+    // es "PAQ:<fuente>" y desde aqui no se sabe a que paquete pertenece cada
+    // una, asi que no se inventa nada.
+    function diasFallandoEnEspejo(fallas, lista) {
+      const id = String(lista.lista_id || "").trim();
+      const f = fallas[id] || fallas["ESP:" + id];
+      if (!f || !f.fallando_desde_ts) return null;
+      return Math.floor((Date.now() / 1000 - Number(f.fallando_desde_ts)) / 86400);
+    }
+
+    async function actualizarTodasLasListas() {
+      if (loteEnCurso) return;
+
+      // El filtro tambien va blindado: si decidir si una lista es elegible
+      // revienta, se salta esa y el boton sigue sirviendo para las demas.
+      // Pasaba desapercibido porque esto corre ANTES del try del recorrido.
+      const pendientes = catListas.filter((l) => {
+        try {
+          return listaActiva(l) && !!obtenerAdaptador(l);
+        } catch (err) {
+          console.error("Lote: no pude evaluar " + (l && l.lista_id) + ", la salto:", err);
+          return false;
+        }
+      });
+      if (!pendientes.length) {
+        mostrarToast("No hay listas activas con adaptador para actualizar", "err");
+        return;
+      }
+      if (!confirm("Se van a actualizar " + pendientes.length + " listas activas, una por una.\n\n" +
+        "Cada una reemplaza por completo su tabla en listas_internacionales.xlsx. " +
+        "Las que no se puedan bajar se saltan y quedan anotadas al final.\n\n" +
+        "Son decenas de miles de filas: puede tardar bastante. No cierres la pestaña.")) return;
+
+      loteEnCurso = true;
+      const btn = $("btnActualizarTodas");
+      btn.disabled = true;
+      const textoBoton = btn.textContent;
+
+      const fallas = await leerFallasDelEspejo();
+      const resultados = [];
+      const inicio = Date.now();
+
+      try {
+        for (let i = 0; i < pendientes.length; i++) {
+          const lista = pendientes[i];
+          const nombre = lista.nombre || lista.lista_id || "(sin nombre)";
+          overlayPrefijo = "Lista " + (i + 1) + " de " + pendientes.length + " · ";
+          mostrarOverlay(true, nombre + "…");
+
+          // La tarjeta puede no estar en pantalla (otra pestaña abierta): si
+          // no esta, se escribe en un parrafo suelto para no romper el lote.
+          const statusEl = $("estatusLista-" + lista._index) || document.createElement("p");
+
+          let r;
+          try {
+            r = await actualizarLista(lista, statusEl, true);
+          } catch (err) {
+            // Red a medias, token vencido, un error que no previmos: el lote
+            // no se cae por una lista.
+            console.error("Lote: " + nombre + " reviento:", err);
+            r = { ok: false, motivo: "error inesperado: " + (err.message || err) };
+          }
+          if (!r) r = { ok: false, motivo: "no devolvio resultado" };
+          r.nombre = nombre;
+          r.dias = r.ok ? null : diasFallandoEnEspejo(fallas, lista);
+          resultados.push(r);
+          renderResumenLote(resultados, pendientes.length);
+        }
+      } finally {
+        overlayPrefijo = "";
+        mostrarOverlay(false);
+        btn.disabled = false;
+        btn.textContent = textoBoton;
+        loteEnCurso = false;
+      }
+
+      const ok = resultados.filter((r) => r.ok);
+      const mal = resultados.filter((r) => !r.ok);
+      const filas = ok.reduce((a, r) => a + (r.n || 0), 0);
+      const minutos = Math.round((Date.now() - inicio) / 60000);
+
+      registrarBitacora("Actualización de todas las listas",
+        ok.length + " de " + resultados.length + " actualizadas · " + filas + " registro(s)" +
+        (mal.length ? " · fallaron: " + mal.map((r) => r.nombre).join(", ") : "") +
+        " · " + minutos + " min");
+      mostrarToast(ok.length + " de " + resultados.length + " listas actualizadas" +
+        (mal.length ? ", " + mal.length + " sin actualizar" : ""), mal.length ? "err" : "ok");
+
+      // Una sola recarga de CAT_Listas al final, para que las tarjetas tomen
+      // las fechas y los totales nuevos de un golpe.
+      await cargarListasConfig();
+      renderResumenLote(resultados, pendientes.length, minutos);
+    }
+
+    // Panel de resultado del lote. Se redibuja despues de cada lista para que
+    // se vea avanzar, y queda fijo al terminar.
+    function renderResumenLote(resultados, total, minutos) {
+      const cont = $("listasLote");
+      const ok = resultados.filter((r) => r.ok);
+      const mal = resultados.filter((r) => !r.ok);
+      const enCurso = resultados.length < total;
+
+      cont.className = "mx-5 mt-5 rounded-lg border text-sm p-4 " +
+        (enCurso ? "bg-slate-50 border-slate-200"
+          : mal.length ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200");
+      cont.innerHTML = "";
+
+      const h = document.createElement("p");
+      h.className = "font-medium text-slate-900";
+      h.textContent = enCurso
+        ? "Actualizando… " + resultados.length + " de " + total
+        : ok.length + " de " + total + " listas actualizadas" +
+          (minutos !== undefined ? " en " + minutos + " min" : "");
+      cont.appendChild(h);
+
+      const sub = document.createElement("p");
+      sub.className = "text-xs text-slate-600 mt-1";
+      sub.textContent = ok.reduce((a, r) => a + (r.n || 0), 0).toLocaleString("es-MX") +
+        " registro(s) escritos" + (mal.length ? " · " + mal.length + " lista(s) sin actualizar" : "");
+      cont.appendChild(sub);
+
+      if (mal.length) {
+        const ul = document.createElement("ul");
+        ul.className = "mt-3 space-y-1 text-xs text-slate-700 list-disc pl-5";
+        mal.forEach((r) => {
+          const li = document.createElement("li");
+          li.textContent = r.nombre + " — " + r.motivo +
+            (r.dias !== null && r.dias !== undefined
+              ? " · el espejo lleva " + r.dias + " día(s) sin poder bajar esta fuente"
+              : "");
+          ul.appendChild(li);
+        });
+        cont.appendChild(ul);
+      }
+      cont.classList.remove("hidden");
     }
 
     // Respaldo cuando el fetch directo falla: procesa un archivo que el
@@ -5907,7 +6099,7 @@
 
     // Corre el adaptador sobre el texto crudo (de fetch o de archivo
     // subido) y escribe los registros resultantes en la tabla destino.
-    async function procesarYEscribirLista(lista, textoCrudo, adaptador, statusEl) {
+    async function procesarYEscribirLista(lista, textoCrudo, adaptador, statusEl, enLote = false) {
       statusEl.textContent = "Interpretando datos…";
       statusEl.className = "text-xs mt-2 text-slate-500";
       let registros;
@@ -5916,27 +6108,32 @@
       } catch (err) {
         statusEl.textContent = "Error al interpretar el archivo: " + (err.message || err);
         statusEl.className = "text-xs mt-2 text-red-600";
-        return;
+        return { ok: false, motivo: "no se pudo interpretar el archivo: " + (err.message || err) };
       }
       if (!registros || registros.length === 0) {
         statusEl.textContent = "El archivo se leyó pero no se encontraron registros.";
         statusEl.className = "text-xs mt-2 text-amber-700";
-        return;
+        return { ok: false, motivo: "el archivo se leyó pero no traía registros" };
       }
 
       try {
         await escribirRegistrosLista(lista, registros);
-        mostrarOverlay(false);
+        if (!enLote) mostrarOverlay(false);
         statusEl.textContent = "Actualizado correctamente: " + registros.length + " registro(s).";
         statusEl.className = "text-xs mt-2 text-green-700";
-        mostrarToast((lista.nombre || lista.lista_id) + " actualizada (" + registros.length + " registros)", "ok");
-        registrarBitacora("Actualización de lista",
-          (lista.nombre || lista.lista_id) + " · " + registros.length + " registro(s)");
-        await cargarListasConfig();
+        if (!enLote) {
+          mostrarToast((lista.nombre || lista.lista_id) + " actualizada (" + registros.length + " registros)", "ok");
+          registrarBitacora("Actualización de lista",
+            (lista.nombre || lista.lista_id) + " · " + registros.length + " registro(s)");
+          await cargarListasConfig();
+        }
+        return { ok: true, n: registros.length };
       } catch (err) {
-        mostrarOverlay(false);
+        if (!enLote) mostrarOverlay(false);
         console.error("Error al escribir en " + nombreTablaDestino(lista) + ":", err);
-        const tablas = await listarTablasDeListas();
+        // Este diagnostico cuesta otra llamada a Graph, asi que en un lote de
+        // 35 listas no se pide: ahi basta el mensaje del error.
+        const tablas = enLote ? null : await listarTablasDeListas();
         let extra = "";
         if (tablas) {
           extra = tablas.length
@@ -5945,6 +6142,7 @@
         }
         statusEl.textContent = "Error al guardar en Excel: " + (err.message || err) + extra;
         statusEl.className = "text-xs mt-2 text-red-600";
+        return { ok: false, motivo: "error al guardar en Excel: " + (err.message || err) };
       }
     }
 
