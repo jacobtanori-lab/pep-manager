@@ -287,6 +287,33 @@ inicio de `tools/paquetes/motor.js`; para probar una entrada antes de publicarla
 paquete solo. Si una fuente falla, o de pronto trae menos de la mitad que antes, se
 conservan sus registros previos y la falla queda en la vigilancia de frescura.
 
+**Cómo se rompe una fuente, y por qué casi nunca está muerta.** El mensaje de falla
+suele parecer un problema de red cuando no lo es. Los tres casos vistos el
+22-dic-2026, que conviene descartar en este orden antes de dar una fuente por
+perdida:
+
+- **Un parámetro que el WAF dejó de tolerar.** `apps.occ.gov` empezó a contestar
+  302 "Security Redirect" en cuanto la consulta llevaba `Sort`, vacío o no; sin ese
+  parámetro devolvía las 6,074 acciones de siempre. Se encuentra **biseccionando la
+  query**, parámetro por parámetro, no leyendo el sitio.
+- **HTML minificado con los atributos sin comillas.** `ofac.treasury.gov` pasó a
+  servir `href=/ruta` sin comillas y el patrón de `url_desde`, que exigía la comilla,
+  encontró **cero** de los 23 enlaces. El síntoma engaña: `grep 'href="'` devuelve
+  casi nada mientras el texto visible de la página se ve completo. **Hay 19 fuentes
+  más con un patrón `href="…"`**, así que esto se va a repetir: la comilla va
+  opcional a los dos lados y la clase de caracteres corta en espacio y `>`.
+- **La API murió pero el dato sigue publicado.** La de Bélgica (`sifi.minfin.fgov.be`)
+  dejó de completar TLS; por **HTTP plano contestaba 503**, que es lo que distingue
+  "aplicación caída" de "host bloqueado". El mismo ministerio publica la lista en
+  XLSX, y al cambiar la fuente salieron los **mismos 132 designados** con 131 nombres
+  idénticos (el que no, era una errata del CSV).
+
+Cuando ninguna de las tres aplica, la prueba que decide es **medir desde varias
+redes**: esta máquina por `curl`, el pane del navegador, y el runner. Si el 403 o el
+timeout sale igual en todas —y también en un navegador de verdad, como pasa con
+`www.parlamento.pt`— entonces no es el User-Agent y el **espejo manual tampoco
+sirve**, porque nadie del equipo alcanza la fuente.
+
 **Fuentes de paquete con espejo manual**: el Congreso y el Senado de España están
 detrás de Akamai y rechazan a cualquier cliente automático. Sus archivos de datos
 abiertos los baja una persona desde el navegador y se guardan en `data/manual/`; la
