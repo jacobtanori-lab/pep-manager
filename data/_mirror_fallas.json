@@ -4,11 +4,6 @@
     "fallando_desde_ts": 1796917833,
     "ultimo_error": "curl fallo en https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json"
   },
-  "PAQ:be_fod_national": {
-    "fallando_desde": "2026-12-16",
-    "fallando_desde_ts": 1797449442,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
   "PAQ:pt_parliament": {
     "fallando_desde": "2026-12-18",
     "fallando_desde_ts": 1797611083,
@@ -22,16 +17,6 @@
   "PAQ:sa_pcct_entities": {
     "fallando_desde": "2026-12-21",
     "fallando_desde_ts": 1797879060,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:us_house": {
-    "fallando_desde": "2026-12-22",
-    "fallando_desde_ts": 1797969327,
-    "ultimo_error": "HTTP 503 en https://clerk.house.gov/xml/lists/MemberData.xml"
-  },
-  "PAQ:nl_tweede_kamer": {
-    "fallando_desde": "2026-12-22",
-    "fallando_desde_ts": 1797969327,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   }
 }
