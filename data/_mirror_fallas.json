@@ -7,7 +7,7 @@
   "PAQ:be_fod_national": {
     "fallando_desde": "2026-12-16",
     "fallando_desde_ts": 1797449442,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+    "ultimo_error": "fetch failed (ECONNRESET)"
   },
   "PAQ:us_occ_prohibiciones": {
     "fallando_desde": "2026-12-15",
