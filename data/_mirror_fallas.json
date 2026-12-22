@@ -7,22 +7,12 @@
   "PAQ:be_fod_national": {
     "fallando_desde": "2026-12-16",
     "fallando_desde_ts": 1797449442,
-    "ultimo_error": "fetch failed (ECONNRESET)"
-  },
-  "PAQ:us_occ_prohibiciones": {
-    "fallando_desde": "2026-12-15",
-    "fallando_desde_ts": 1797315760,
-    "ultimo_error": "No llego JSON sino la pagina 'Office of the Comptroller of the Currency (OCC)' (empieza con '<!DOCTYPE html> <html lang=\"en\" prefix=\"og: http://ogp.me/') desde https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum"
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
   "PAQ:pt_parliament": {
     "fallando_desde": "2026-12-18",
     "fallando_desde_ts": 1797611083,
     "ultimo_error": "HTTP 403 en https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx?t=57465a4a5353424d5a576470633278686448567959513d3d&Path=GNus43fMJ9b4Ep5lw%2fZsj%2fxQONw%2bjV7SSD%2fw9Lgv%2bvavfaeu%2bwcgSvryCDhTE5SJxLs84fCdOBSlqOqz3NZdvo6KbuGTQyyTuS%2bgIluO50TPOfc8V1xpfZJoCToq7UkhVs4QJpi%2fqFdic%2fdRy"
-  },
-  "PAQ:us_ofac_multas": {
-    "fallando_desde": "2026-12-19",
-    "fallando_desde_ts": 1797692653,
-    "ultimo_error": "No encontre ningun enlace en https://ofac.treasury.gov/civil-penalties-and-enforcement-information con el patron href=\"([^\"]*/civil-penalties-and-enforcement-information/[0-9]{4}-enforcement-information)\""
   },
   "PAQ:sa_pcct_individuals": {
     "fallando_desde": "2026-12-21",
@@ -32,6 +22,16 @@
   "PAQ:sa_pcct_entities": {
     "fallando_desde": "2026-12-21",
     "fallando_desde_ts": 1797879060,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:us_house": {
+    "fallando_desde": "2026-12-22",
+    "fallando_desde_ts": 1797969327,
+    "ultimo_error": "HTTP 503 en https://clerk.house.gov/xml/lists/MemberData.xml"
+  },
+  "PAQ:nl_tweede_kamer": {
+    "fallando_desde": "2026-12-22",
+    "fallando_desde_ts": 1797969327,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   }
 }
