@@ -2408,8 +2408,8 @@
       "pais": "Estados Unidos",
       "publicador": "Office of the Comptroller of the Currency (apps.occ.gov)",
       "opensanctions": "us_occ_enfact",
-      "_nota": "Exportación en JSON del buscador de acciones de la OCC (6,074 acciones). Solo se toman las que inhabilitan a una PERSONA para trabajar en un banco: órdenes de prohibición, avisos de la sección 1829 (condena penal) y suspensiones por conducta criminal. Las multas y órdenes de cese contra bancos no se toman. Fechas en mm/dd/aaaa. Si la acción tiene fecha de término, el registro queda marcado como ya no vigente. No se toma la ciudad.",
-      "url": "https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum=&Category=&ItemsPerPage=10&Sort=",
+      "_nota": "Exportación en JSON del buscador de acciones de la OCC (6,074 acciones). Solo se toman las que inhabilitan a una PERSONA para trabajar en un banco: órdenes de prohibición, avisos de la sección 1829 (condena penal) y suspensiones por conducta criminal. Las multas y órdenes de cese contra bancos no se toman. Fechas en mm/dd/aaaa. Si la acción tiene fecha de término, el registro queda marcado como ya no vigente. No se toma la ciudad. El 22-dic-2026 la fuente llevaba 7 dias fallando con \"no llego JSON sino la pagina de la OCC\": el WAF de apps.occ.gov contesta 302 (\"Security Redirect\") a occ.treas.gov en cuanto la URL trae el parametro Sort, vacio o no. Medido parametro por parametro: con Sort= da 302 y sin el da 200 con las 6,074 acciones de siempre. Por eso se quito &Sort= de la URL; no se toco nada mas.",
+      "url": "https://apps.occ.gov/EASearch/Search/ExportToJSON?Search=&StartDateMinimum=&StartDateMaximum=&TerminationDateMinimum=&TerminationDateMaximum=&Category=&ItemsPerPage=10",
       "url_pagina": "https://apps.occ.gov/EASearch/",
       "formato": "json",
       "registros": "",
@@ -2899,12 +2899,12 @@
       "pais": "Estados Unidos",
       "publicador": "U.S. Department of the Treasury, Office of Foreign Assets Control (ofac.treasury.gov)",
       "opensanctions": "us_ofac_enforcement_actions",
-      "_nota": "Civil Penalties and Enforcement Information: una tabla por año (fecha mm/dd/aaaa, nombre, número de sanciones y monto en dólares), desde 2003. La página principal trae el año en curso y enlaza los anteriores; se leen todas. OFAC anonimiza a muchas personas ('An Individual'): esos renglones no se toman. NO son designaciones: quien aparece aquí pagó una multa o llegó a un acuerdo, no está bloqueado.",
+      "_nota": "Civil Penalties and Enforcement Information: una tabla por año (fecha mm/dd/aaaa, nombre, número de sanciones y monto en dólares), desde 2003. La página principal trae el año en curso y enlaza los anteriores; se leen todas. OFAC anonimiza a muchas personas ('An Individual'): esos renglones no se toman. NO son designaciones: quien aparece aquí pagó una multa o llegó a un acuerdo, no está bloqueado. El 22-dic-2026 la fuente llevaba 3 dias con \"No encontre ningun enlace\": ofac.treasury.gov empezo a servir el HTML MINIFICADO y con los atributos SIN COMILLAS (href=/civil-penalties-... en vez de href=\"/civil-penalties-...\"), asi que el patron, que exigia la comilla, no encontraba ninguno de los 23 enlaces por año. Ahora la comilla es opcional a los dos lados y la clase de caracteres corta en espacio o >. Las paginas por año siguen igual (una tabla cada una).",
       "url": "https://ofac.treasury.gov/civil-penalties-and-enforcement-information",
       "url_desde": {
         "todas": true,
         "con_pagina": true,
-        "patron": "href=\"([^\"]*/civil-penalties-and-enforcement-information/[0-9]{4}-enforcement-information)\""
+        "patron": "href=\"?([^\"' >]*/civil-penalties-and-enforcement-information/[0-9]{4}-enforcement-information)\"?"
       },
       "formato": "html",
       "html": {
