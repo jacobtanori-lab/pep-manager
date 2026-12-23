@@ -18,5 +18,30 @@
     "fallando_desde": "2026-12-21",
     "fallando_desde_ts": 1797879060,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:hn_legislature": {
+    "fallando_desde": "2026-12-23",
+    "fallando_desde_ts": 1798043456,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:pl_finanse_sanctions": {
+    "fallando_desde": "2026-12-23",
+    "fallando_desde_ts": 1798043456,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:be_fod_national": {
+    "fallando_desde": "2026-12-23",
+    "fallando_desde_ts": 1798043456,
+    "ultimo_error": "No encontre el enlace al archivo en https://finance.belgium.be/en/about_fps/structure_and_services/general_administrations/treasury/financial-sanctions/national con el patron href=\"?([^\"' >]*/thesaurie/[^\"' >]*ationale[^\"' >]*\\.xlsx)\"?"
+  },
+  "PAQ:my_moha_individuals": {
+    "fallando_desde": "2026-12-23",
+    "fallando_desde_ts": 1798043456,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:my_moha_groups": {
+    "fallando_desde": "2026-12-23",
+    "fallando_desde_ts": 1798043456,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
   }
 }
