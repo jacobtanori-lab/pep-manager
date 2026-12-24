@@ -107,7 +107,9 @@
   const VACIOS = /^(?:[-–—._\s]*|n\/?a|null|none|undefined|sin dato)$/i;
   function limpiar(v) {
     if (v === null || v === undefined) return "";
-    const s = desHTML(String(v)).replace(/\s+/g, " ").trim();
+    // Los espacios de ancho cero (Australia los siembra en nombres y fechas)
+    // no se ven pero rompen la busqueda exacta: se quitan.
+    const s = desHTML(String(v)).replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
     return VACIOS.test(s) ? "" : s;
   }
   function unicos(arr) {

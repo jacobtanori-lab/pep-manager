@@ -3015,6 +3015,429 @@
         "Oficina: {html|re:biography-collection__description\">[^<]*<[\\s\\S]*?biography-collection__description\">\\s*([^<]+?)\\s*<}"
       ],
       "id_original": "{html|re:href=\"https://www\\.state\\.gov/biographies/([^/\"]+)}"
+    },
+    {
+      "paquete": "PAQ_SANC_INT",
+      "pais": "Estonia",
+      "publicador": "Välisministeerium, Ministerio de Relaciones Exteriores de Estonia (vm.ee)",
+      "opensanctions": "ee_international_sanctions",
+      "formato": "html",
+      "tipo_sujeto": "Persona",
+      "id": "ee_sanciones_bielorrusia",
+      "titulo": "Sanciones nacionales de Estonia por la situación en Bielorrusia",
+      "_nota": "Sanción del Gobierno de la República de Estonia (reglamento n.º 65 del 28-ago-2020): prohibición de entrada a Estonia para los sujetos que designan las directivas del ministro de Relaciones Exteriores. Es una lista NACIONAL, aparte de las sanciones de la UE. Página HTML en inglés, una viñeta por persona con los otros nombres (en cirílico y otras transliteraciones) entre paréntesis.",
+      "url": "https://www.vm.ee/en/sanctions-government-republic-view-situation-belarus",
+      "url_pagina": "https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia",
+      "html": {
+        "desde": "text-section-content",
+        "hasta": "</article>",
+        "bloque": "<li>[\\s\\S]*?</li>"
+      },
+      "minimo": 200,
+      "nombre": [
+        "{texto|re:^\\s*([^(]+?)\\s*\\(}",
+        "{texto}"
+      ],
+      "alias": [
+        "{texto|re:\\((.+)\\)\\s*$}"
+      ],
+      "alias_partir": ",\\s*",
+      "motivo": "Sanción nacional de Estonia por la situación en Bielorrusia: prohibición de entrada (Ley de Sanciones Internacionales, § 27)",
+      "id_original": "{texto}",
+      "notas": [
+        "Texto de la lista: {texto}"
+      ]
+    },
+    {
+      "paquete": "PAQ_SANC_INT",
+      "pais": "Estonia",
+      "publicador": "Välisministeerium, Ministerio de Relaciones Exteriores de Estonia (vm.ee)",
+      "opensanctions": "ee_international_sanctions",
+      "formato": "html",
+      "tipo_sujeto": "Persona",
+      "id": "ee_sanciones_ddhh",
+      "titulo": "Sanciones nacionales de Estonia por violaciones de derechos humanos",
+      "_nota": "Sanción del Gobierno de la República de Estonia para hacer respetar los derechos humanos: prohibición de entrada a Estonia. La página junta varias directivas del ministro de Relaciones Exteriores, cada una con su propia numeración; los nombres vienen 'APELLIDO, Nombre' (se voltean) y los otros nombres como '(also X; Y)'.",
+      "url": "https://www.vm.ee/en/list-subjects-sanction-government-republic-ensure-following-human-rights",
+      "url_pagina": "https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia",
+      "html": {
+        "desde": "text-section-content",
+        "hasta": "</article>",
+        "bloque": "\\b\\d{1,3}\\.\\s[^<]+"
+      },
+      "minimo": 110,
+      "nombre": [
+        "{texto|re:^\\s*\\d+\\.\\s*([^(]+?)\\s*(?:\\(|$)}"
+      ],
+      "invertir_coma": true,
+      "alias": [
+        "{texto|re:\\(also\\s+(.+?)\\)}"
+      ],
+      "motivo": "Sanción nacional de Estonia por violaciones de derechos humanos: prohibición de entrada (Ley de Sanciones Internacionales, § 27)",
+      "id_original": "{texto|re:^\\s*\\d+\\.\\s*(.+?)\\s*$}",
+      "notas": [
+        "Texto de la lista: {texto|re:^\\s*\\d+\\.\\s*(.+?)\\s*$}"
+      ]
+    },
+    {
+      "paquete": "PAQ_SANC_INT",
+      "pais": "Estonia",
+      "publicador": "Välisministeerium, Ministerio de Relaciones Exteriores de Estonia (vm.ee)",
+      "opensanctions": "ee_international_sanctions",
+      "formato": "html",
+      "tipo_sujeto": "Persona",
+      "id": "ee_sanciones_seguridad",
+      "titulo": "Sanciones nacionales de Estonia para proteger su seguridad, por la guerra de Rusia en Ucrania",
+      "_nota": "Sanción del Gobierno de la República de Estonia para proteger la seguridad y los intereses de Estonia frente a las acciones de Rusia en Ucrania. Lista corta (4 personas al 24-dic-2026), numerada.",
+      "url": "https://www.vm.ee/en/list-subjects-sanction-government-republic-protect-estonias-security-and-interests-and-against",
+      "url_pagina": "https://www.vm.ee/en/activity/international-sanctions/sanctions-government-republic-estonia",
+      "html": {
+        "desde": "text-section-content",
+        "hasta": "</article>",
+        "bloque": "\\b\\d{1,3}\\.\\s[^<]+"
+      },
+      "minimo": 2,
+      "nombre": [
+        "{texto|re:^\\s*\\d+\\.\\s*([^(]+?)\\s*(?:\\(|$)}"
+      ],
+      "alias": [
+        "{texto|re:\\(also\\s+(.+?)\\)}"
+      ],
+      "motivo": "Sanción nacional de Estonia para proteger su seguridad e intereses frente a las acciones de Rusia en Ucrania (Ley de Sanciones Internacionales, § 27)",
+      "id_original": "{texto|re:^\\s*\\d+\\.\\s*(.+?)\\s*$}",
+      "notas": [
+        "Texto de la lista: {texto|re:^\\s*\\d+\\.\\s*(.+?)\\s*$}"
+      ]
+    },
+    {
+      "id": "au_organizaciones_terroristas",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Organizaciones terroristas listadas por Australia (Código Penal)",
+      "pais": "Australia",
+      "publicador": "Department of Home Affairs (nationalsecurity.gov.au)",
+      "opensanctions": "au_listed_terrorist_orgs",
+      "_nota": "Organizaciones que el reglamento del Criminal Code Act 1995 especifica como terroristas ('listing'). Tabla HTML con la fecha de listado y las de cada relistado. Es distinta de la lista de sanciones del DFAT (AU_DFAT), que es de congelamiento de bienes.",
+      "url": "https://www.nationalsecurity.gov.au/what-australia-is-doing/terrorist-organisations/listed-terrorist-organisations",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 20,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A|re:^(.+?)\\s*\\([^)]*\\)\\s*$}",
+        "{#A}"
+      ],
+      "quitar_del_nombre": "[\\u200b\\ufeff]",
+      "alias": [
+        "{#A|re:\\(([^)]+)\\)\\s*$}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "motivo": "Organización terrorista listada por Australia (Criminal Code Act 1995)",
+      "fecha_fuente": "{#B|re:^\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "id_original": "{#A}",
+      "notas": [
+        "Listada desde: {#B}",
+        "Relistados: {#C}"
+      ]
+    },
+    {
+      "id": "nz_entidades_terroristas",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Entidades terroristas designadas por Nueva Zelanda (Resolución 1373)",
+      "pais": "Nueva Zelanda",
+      "publicador": "New Zealand Police (police.govt.nz)",
+      "opensanctions": "nz_designated_terrorists",
+      "_nota": "Entidades que el primer ministro designa como terroristas bajo la Terrorism Suppression Act 2002, en cumplimiento de la Resolución 1373 del Consejo de Seguridad (las designadas por la ONU van en otra lista). La página trae tres tablas: solo se lee la primera, la de designaciones VIGENTES; las otras dos son revocadas y expiradas.",
+      "url": "https://www.police.govt.nz/advice/personal-community/counterterrorism/designated-entities/lists-associated-with-resolution-1373",
+      "formato": "html",
+      "html": {
+        "tablas": [
+          0
+        ]
+      },
+      "minimo": 15,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A|re:^(.+?)(?:,?\\s+formerly designated\\b|\\s+Also known as\\b|$)}"
+      ],
+      "alias": [
+        "{#A|re:Also known as\\s+(.+?)\\.?\\s*$}"
+      ],
+      "alias_partir": ",\\s*|\\s+or\\s+",
+      "tipo_sujeto": "Entidad",
+      "motivo": "Entidad terrorista designada por Nueva Zelanda (Terrorism Suppression Act 2002, Resolución 1373 del Consejo de Seguridad)",
+      "fecha_fuente": "{#B|re:^\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "id_original": "{#A|re:^(.+?)(?:,?\\s+formerly designated\\b|\\s+Also known as\\b|$)}",
+      "notas": [
+        "Designada el {#B|re:^\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+        "Última renovación: {#C|re:^\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}"
+      ]
+    },
+    {
+      "id": "de_organizaciones_prohibidas",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Organizaciones prohibidas en Alemania por extremismo con vínculos extranjeros (BfV)",
+      "pais": "Alemania",
+      "publicador": "Bundesamt für Verfassungsschutz (verfassungsschutz.de)",
+      "opensanctions": "de_bfv_extremism",
+      "_nota": "Organizaciones de 'extremismo con vínculos extranjeros' (PKK y sus sucesoras, DHKP-C, PFLP, Samidoun...) prohibidas en Alemania por el Ministerio del Interior, o cuyos símbolos están prohibidos. Tabla HTML en alemán; el nombre es el primero entre comillas „…“ y la sigla entre paréntesis va como alias. Las fechas vienen en alemán ('2. November 2023') y se dejan en las notas.",
+      "url": "https://www.verfassungsschutz.de/DE/themen/auslandsbezogener-extremismus-terrorismus/verbotene-organisationen/verbotene-organisationen_artikel.html",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 8,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A|re:^\\s*„([^“]+)“}",
+        "{#A}"
+      ],
+      "alias": [
+        "{#A|re:^\\s*„[^“]+“\\s*\\(\\s*([^)]+?)\\s*\\)}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "motivo": "Organización prohibida en Alemania (lista del BfV de extremismo con vínculos extranjeros)",
+      "id_original": "{#A|re:^\\s*„([^“]+)“}",
+      "notas": [
+        "Nombres en la lista: {#A}",
+        "{#C}"
+      ]
+    },
+    {
+      "id": "gb_restricciones_inversion_rusia",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Personas nombradas en restricciones financieras y de inversión del Reino Unido (Rusia)",
+      "pais": "Reino Unido",
+      "publicador": "Office of Financial Sanctions Implementation (gov.uk)",
+      "opensanctions": "gb_hmt_invbans",
+      "_nota": "Empresas rusas nombradas por la OFSI en relación con las restricciones financieras y de inversión del régimen de Rusia (valores, préstamos). La mayoría también está en la UK Sanctions List (UK_SANCTIONS); la tabla dice cuáles y con qué ID, y eso va en las notas. Dos (OPK Oboronprom y Rosneft) NO tienen otra sanción británica.",
+      "url": "https://www.gov.uk/guidance/russia-list-of-persons-named-in-relation-to-financial-and-investment-restrictions",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 8,
+      "filtro": [
+        {
+          "campo": "{#A}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#A}"
+      ],
+      "tipo_sujeto": "Entidad",
+      "nacionalidad": "Rusia",
+      "motivo": "Restricciones financieras y de inversión del Reino Unido, régimen de Rusia (OFSI)",
+      "id_original": "{#A}",
+      "notas": [
+        "Otras sanciones en la UK Sanctions List: {#B}",
+        "ID en la UK Sanctions List: {#D}",
+        "Historic Group ID: {#C}"
+      ]
+    },
+    {
+      "id": "sg_terroristas_tsfa",
+      "paquete": "PAQ_SANC_INT",
+      "titulo": "Terroristas designados por Singapur (Terrorism (Suppression of Financing) Act)",
+      "pais": "Singapur",
+      "publicador": "Attorney-General's Chambers, Singapore Statutes Online (sso.agc.gov.sg)",
+      "opensanctions": "sg_terrorists",
+      "_nota": "Primer Anexo de la Terrorism (Suppression of Financing) Act 2002: su párrafo 1 remite a las listas de la ONU (Talibán, EIIL y Al Qaeda, ya cubiertas por ONU_CSNU) y el párrafo 2 nombra a las personas que designa Singapur, que son las que se toman aquí. Texto de la ley vigente en el portal oficial; los incisos '[Deleted by S …]' se descartan. NO se toman los números de pasaporte ni de permiso de trabajo que trae el anexo.",
+      "url": "https://sso.agc.gov.sg/Act/TSFA2002?ProvIds=Sc1-",
+      "url_pagina": "https://www.mas.gov.sg/regulation/anti-money-laundering/targeted-financial-sanctions/lists-of-designated-individuals-and-entities",
+      "formato": "html",
+      "html": {
+        "desde": "The following individuals",
+        "hasta": "In this Schedule, unless",
+        "bloque": "<td class=\"sProvP1\">[\\s\\S]*?</td>"
+      },
+      "minimo": 20,
+      "filtro": [
+        {
+          "campo": "{texto}",
+          "no_coincide": "^\\s*\\[\\s*Deleted"
+        }
+      ],
+      "nombre": [
+        "{texto|re:^\\s*(.+?)\\s*(?:@|\\()}"
+      ],
+      "alias": [
+        "{texto|re:^[^(]*?@\\s*([^(]+?)\\s*\\(}"
+      ],
+      "tipo_sujeto": "Persona",
+      "fecha_nacimiento": "{texto|re:Date of Birth:\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "motivo": "Terrorista designado(a) por Singapur (Primer Anexo de la Terrorism (Suppression of Financing) Act 2002)",
+      "id_original": "{texto|re:^\\s*(.+?)\\s*(?:@|\\()}",
+      "notas": [
+        "Ciudadanía: {texto|re:\\(([A-Za-z]+) citizen\\)}",
+        "Reformas del anexo que lo tocan: {texto|re:[;.]\\s*((?:\\[S [0-9]+/[0-9]+ wef [0-9/]+\\]\\s*)+)}"
+      ]
+    },
+    {
+      "id": "gg_directores_inhabilitados",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Directores de empresas inhabilitados en Guernsey",
+      "pais": "Guernsey",
+      "publicador": "Guernsey Registry (guernseyregistry.com)",
+      "opensanctions": "gg_disqualified_directors",
+      "_nota": "Personas que un tribunal de Guernsey inhabilitó para ser directores de empresas, a solicitud de la Guernsey Financial Services Commission u otra autoridad. Tabla HTML con fecha de la inhabilitación (dd.mm.aaaa), periodo y fecha de término: las ya terminadas quedan como antecedente.",
+      "url": "https://www.guernseyregistry.com/article/4036/Disqualified-Directors",
+      "url_pagina": "https://www.gfsc.gg/commission/enforcement",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 4,
+      "filtro": [
+        {
+          "campo": "{#C}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#C}"
+      ],
+      "tipo_sujeto": "Persona",
+      "motivo": "Inhabilitado(a) para ser director(a) de empresas en Guernsey por {#D}",
+      "fecha_fuente": "{#A}",
+      "fecha_fin": "{#E}",
+      "id_original": "{#C}|{#A}",
+      "notas": [
+        "Solicitó la inhabilitación: {#B}"
+      ]
+    },
+    {
+      "id": "im_directores_inhabilitados",
+      "paquete": "PAQ_INHAB_INT",
+      "titulo": "Directores de empresas inhabilitados en la Isla de Man",
+      "pais": "Isla de Man",
+      "publicador": "Isle of Man Financial Services Authority (iomfsa.im)",
+      "opensanctions": "im_disqualified_directors",
+      "_nota": "Personas inhabilitadas para ser directores, secretarios, agentes registrados, liquidadores o administradores de empresas bajo la Company Officers (Disqualification) Act 2009, por orden judicial o por compromiso aceptado por la autoridad. Una ficha desplegable por persona; NO se toma la dirección. Las inhabilitaciones ya terminadas quedan como antecedente.",
+      "url": "https://www.iomfsa.im/enforcement/disqualified-directors/",
+      "formato": "html",
+      "html": {
+        "bloque": "<section class=\"accordion-item\"[\\s\\S]*?</section>"
+      },
+      "minimo": 8,
+      "nombre": [
+        "{html|re:aria-label=\"([^\"]+)\"}"
+      ],
+      "tipo_sujeto": "Persona",
+      "fecha_nacimiento": "{texto|re:Date of Birth:\\s*([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "motivo": [
+        "Inhabilitado(a) para dirigir empresas en la Isla de Man (Company Officers (Disqualification) Act 2009): {texto|re:Means of Disqualification:\\s*(Disqualification (?:Order|Undertaking))}",
+        "Inhabilitado(a) para dirigir empresas en la Isla de Man (Company Officers (Disqualification) Act 2009)"
+      ],
+      "fecha_fuente": "{texto|re:Dates? of Disqualification:\\s*From\\s+([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "fecha_fin": "{texto|re:Dates? of Disqualification:\\s*From\\s+[0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9]\\s+to\\s+([0-9]+ [A-Za-z]+ [0-9][0-9][0-9][0-9])}",
+      "id_original": "{html|re:aria-label=\"([^\"]+)\"}",
+      "notas": [
+        "Periodo: {texto|re:Period of Disqualification:\\s*(.+?)\\s+Dates?\\s+of}"
+      ]
+    },
+    {
+      "id": "my_aob_sanciones",
+      "paquete": "PAQ_INHAB_FIN_INT",
+      "titulo": "Sanciones a auditores de la Junta de Supervisión de Auditoría de Malasia (AOB)",
+      "pais": "Malasia",
+      "publicador": "Audit Oversight Board, Securities Commission Malaysia (sc.com.my)",
+      "opensanctions": "my_aob_sanctions",
+      "_nota": "Sanciones de la Audit Oversight Board (parte de la Comisión de Valores de Malasia) a auditores y firmas de auditoría de entidades de interés público: amonestaciones, multas, suspensiones. Una tabla HTML por año (2012 en adelante) con la infracción, el auditor (nombre, firma y papel en la auditoría), la acción y la fecha. El nombre se corta antes de la sigla entre paréntesis o del ' of <firma>'; si el renglón es de la firma, se toma como entidad.",
+      "url": "https://www.sc.com.my/aob/aobs-sanctions",
+      "url_pagina": "https://www.sc.com.my/aob/aob-enforcement",
+      "formato": "html",
+      "html": {
+        "tablas": true
+      },
+      "minimo": 60,
+      "filtro": [
+        {
+          "campo": "{#C}",
+          "no_vacio": true
+        }
+      ],
+      "nombre": [
+        "{#C|re:^\\s*(.+?)\\s*(?:\\(|\\s(?:of|who|former|formerly|With effect)\\s|\\sPartner of\\s|,\\s*(?:a |former )?partner\\b|$)}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{#C|re:^(?:(?!\\s(?:of|who|former|formerly|Partner|partner)\\s).)*?(\\bPLT\\b|\\bLLP\\b|Associates|Accountants|\\bPartners\\b|\\bFirm\\b|& Co|\\(AF \\d)}",
+        "lleno": "Entidad",
+        "vacio": "Persona"
+      },
+      "motivo": [
+        "Sanción de la Junta de Supervisión de Auditoría de Malasia (AOB): {#E|re:^\\s*([^;]+)}",
+        "Sanción de la Junta de Supervisión de Auditoría de Malasia (AOB)"
+      ],
+      "fecha_fuente": "{#F}",
+      "id_original": "{#F}|{#C|re:^\\s*([^(“\",]+)}",
+      "notas": [
+        "Infracción: {#B}",
+        "Auditor(a): {#C}"
+      ]
+    },
+    {
+      "id": "lu_cssf_sanciones",
+      "paquete": "PAQ_INHAB_FIN_INT",
+      "titulo": "Sanciones administrativas de la CSSF (supervisor financiero de Luxemburgo)",
+      "pais": "Luxemburgo",
+      "publicador": "Commission de Surveillance du Secteur Financier (cssf.lu)",
+      "opensanctions": "lu_administrative_sanctions",
+      "_nota": "Publicaciones de sanciones y medidas administrativas de la CSSF contra bancos, gestoras de fondos, PSF, emisores y auditores, 20 por página (/page/2/, /page/3/...). Una publicación por sanción: la misma empresa puede salir varias veces. Muchas son ANÓNIMAS ('à l'encontre d'un réviseur d'entreprises agréé', 'de trois gestionnaires...') y esas se descartan, porque no hay a quién buscar. El tipo de entidad que antecede al nombre ('l'établissement de crédit', 'du gestionnaire de fonds d'investissement') se quita del nombre.",
+      "url": "https://www.cssf.lu/fr/publications-donnees/?content_type=1387%2C623%2C625",
+      "formato": "html",
+      "paginacion": {
+        "modo": "pagina",
+        "plantilla": "https://www.cssf.lu/fr/publications-donnees/page/{n}/?content_type=1387%2C623%2C625",
+        "tam": 20,
+        "max": 30
+      },
+      "html": {
+        "bloque": "<li class=\"library-element\">[\\s\\S]*?</li>"
+      },
+      "minimo": 100,
+      "filtro": [
+        {
+          "campo": "{texto}",
+          "no_coincide": "(?:encontre|imposée à|prononcées? à)\\s+(?:d[’']une?\\s|des membres|de (?:deux|trois|quatre|cinq|six|plusieurs)\\s)"
+        }
+      ],
+      "nombre": [
+        "{texto|re:(?:encontre|imposée à(?! l[’']encontre)|concernant|honorabilité professionnelle)\\s+(?:de la |de l[’']|du |des |de |d[’']|à )?(.+?)\\s*(?:PDF \\(|$)}"
+      ],
+      "quitar_del_nombre": "^(?:l[’'])?(?:(?:établissement de crédit|établissement de paiement|établissement de monnaie électronique|entreprise d[’']investissement|gestionnaire de fonds d[’']investissement(?: alternatifs?)?|GFIA|PSF spécialisé|PSF de support|professionnel du secteur financier|réviseur d[’']entreprises agréé),?\\s+)?(?:(?:Monsieur|Madame|M\\.)\\s+)?|,\\s*en abrégé\\s.*$|\\s*\\((?:anciennement|radiée|en liquidation)[\\s\\S]*$",
+      "alias": [
+        "{texto|re:en abrégé\\s+(.+?)\\s*(?:PDF \\(|$)}",
+        "{texto|re:\\(anciennement\\s+(?:dénommée?\\s+)?([^,()]+(?:\\([^)]*\\)[^,()]*)?)}"
+      ],
+      "tipo_sujeto": {
+        "campo": "{texto|re:(Monsieur|Madame|\\bM\\. [A-Z])}",
+        "lleno": "Persona",
+        "vacio": "Entidad"
+      },
+      "motivo": "Sanción o medida administrativa de la CSSF, supervisor financiero de Luxemburgo",
+      "fecha_fuente": "{texto|re:Publié le ([0-9][0-9]\\.[0-9][0-9]\\.[0-9][0-9][0-9][0-9])}",
+      "id_original": "{html|re:href=\"/fr/Document/([^/\"]+)/}",
+      "notas": [
+        "Publicación: {texto|re:Publié le [0-9.]+\\s+(.+?)\\s*(?:PDF \\(|$)}"
+      ]
     }
   ]
 }
