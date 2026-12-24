@@ -19,29 +19,94 @@
     "fallando_desde_ts": 1797879060,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
-  "PAQ:hn_legislature": {
-    "fallando_desde": "2026-12-23",
-    "fallando_desde_ts": 1798043456,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
   "PAQ:pl_finanse_sanctions": {
     "fallando_desde": "2026-12-23",
     "fallando_desde_ts": 1798043456,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
   },
-  "PAQ:be_fod_national": {
-    "fallando_desde": "2026-12-23",
-    "fallando_desde_ts": 1798043456,
-    "ultimo_error": "No encontre el enlace al archivo en https://finance.belgium.be/en/about_fps/structure_and_services/general_administrations/treasury/financial-sanctions/national con el patron href=\"?([^\"' >]*/thesaurie/[^\"' >]*ationale[^\"' >]*\\.xlsx)\"?"
+  "DFAT": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129239,
+    "ultimo_error": "descarga fallo"
   },
-  "PAQ:my_moha_individuals": {
-    "fallando_desde": "2026-12-23",
-    "fallando_desde_ts": 1798043456,
+  "PAQ:br_federal_senate": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:kr_assembly": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:hk_legco": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
   },
-  "PAQ:my_moha_groups": {
-    "fallando_desde": "2026-12-23",
-    "fallando_desde_ts": 1798043456,
+  "PAQ:br_chamber_deputies": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:cd_national_assembly": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:au_parliament": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "HTTP 502 en https://handbookapi.aph.gov.au/api/individuals"
+  },
+  "PAQ:eu_cor_members": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (ECONNREFUSED)"
+  },
+  "PAQ:ch_parlament": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "HTTP 403 en https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'DE'&$format=json&$select=ID%2CPersonNumber%2CFirstName%2CLastName%2CCouncilName%2CCantonName%2CPartyAbbreviation%2CDateOfBirth%2CActive"
+  },
+  "PAQ:pl_sejm": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:es_congreso": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "espejo MANUAL con 22 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
+  },
+  "PAQ:es_congreso_bajas": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "espejo MANUAL con 22 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
+  },
+  "PAQ:es_senado": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "espejo MANUAL con 22 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
+  },
+  "PAQ:ch_bundesrat": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "HTTP 403 en https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'DE'&$format=json&$select=ID%2CPersonNumber%2CFirstName%2CLastName%2CCouncilName%2CCantonName%2CPartyAbbreviation%2CDateOfBirth%2CActive"
+  },
+  "PAQ:ua_sfms_personas": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
+  },
+  "PAQ:ua_sfms_entidades": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
+    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
+  },
+  "PAQ:br_slavery": {
+    "fallando_desde": "2026-12-24",
+    "fallando_desde_ts": 1798129242,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
   }
 }
