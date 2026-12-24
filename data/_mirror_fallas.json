@@ -24,36 +24,6 @@
     "fallando_desde_ts": 1798043456,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
   },
-  "DFAT": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129239,
-    "ultimo_error": "descarga fallo"
-  },
-  "PAQ:br_federal_senate": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:kr_assembly": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:hk_legco": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
-  },
-  "PAQ:br_chamber_deputies": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
-  },
-  "PAQ:cd_national_assembly": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
-  },
   "PAQ:au_parliament": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
@@ -68,11 +38,6 @@
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
     "ultimo_error": "HTTP 403 en https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'DE'&$format=json&$select=ID%2CPersonNumber%2CFirstName%2CLastName%2CCouncilName%2CCantonName%2CPartyAbbreviation%2CDateOfBirth%2CActive"
-  },
-  "PAQ:pl_sejm": {
-    "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   },
   "PAQ:es_congreso": {
     "fallando_desde": "2026-12-24",
@@ -94,19 +59,19 @@
     "fallando_desde_ts": 1798129242,
     "ultimo_error": "HTTP 403 en https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'DE'&$format=json&$select=ID%2CPersonNumber%2CFirstName%2CLastName%2CCouncilName%2CCantonName%2CPartyAbbreviation%2CDateOfBirth%2CActive"
   },
-  "PAQ:ua_sfms_personas": {
+  "PAQ:ee_sanciones_bielorrusia": {
     "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
+    "fallando_desde_ts": 1798134476,
+    "ultimo_error": "HTTP 403 en https://www.vm.ee/en/sanctions-government-republic-view-situation-belarus"
   },
-  "PAQ:ua_sfms_entidades": {
+  "PAQ:ee_sanciones_seguridad": {
     "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "HTTP 403 en https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml"
+    "fallando_desde_ts": 1798134476,
+    "ultimo_error": "HTTP 403 en https://www.vm.ee/en/list-subjects-sanction-government-republic-protect-estonias-security-and-interests-and-against"
   },
-  "PAQ:br_slavery": {
+  "PAQ:sg_terroristas_tsfa": {
     "fallando_desde": "2026-12-24",
-    "fallando_desde_ts": 1798129242,
-    "ultimo_error": "fetch failed (ETIMEDOUT)"
+    "fallando_desde_ts": 1798134476,
+    "ultimo_error": "No encontre 'The following individuals' en la pagina: cambio su formato?"
   }
 }
