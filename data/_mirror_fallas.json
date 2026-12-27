@@ -42,17 +42,17 @@
   "PAQ:es_congreso": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 24 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 25 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
   },
   "PAQ:es_congreso_bajas": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 24 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 25 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
   },
   "PAQ:es_senado": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 24 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
+    "ultimo_error": "espejo MANUAL con 25 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
   },
   "PAQ:ch_bundesrat": {
     "fallando_desde": "2026-12-24",
@@ -84,9 +84,39 @@
     "fallando_desde_ts": 1798299791,
     "ultimo_error": "No llego JSON sino la pagina 'Request Rejected' (empieza con '<html><head><title>Request Rejected</title></head><body>The') desde https://service.dpd.go.id/anggota/api/v1/member/public/profile"
   },
-  "PAQ:sg_terroristas_tsfa": {
-    "fallando_desde": "2026-12-26",
-    "fallando_desde_ts": 1798299791,
-    "ultimo_error": "No encontre 'The following individuals' en la pagina: cambio su formato?"
+  "PAQ:br_federal_senate": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:kr_assembly": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:hk_legco": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:br_chamber_deputies": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:cd_national_assembly": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:pl_sejm": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:br_slavery": {
+    "fallando_desde": "2026-12-27",
+    "fallando_desde_ts": 1798387527,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
   }
 }
