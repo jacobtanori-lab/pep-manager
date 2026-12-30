@@ -37,17 +37,17 @@
   "PAQ:es_congreso": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 27 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
   },
   "PAQ:es_congreso_bajas": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 27 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
   },
   "PAQ:es_senado": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 27 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
+    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
   },
   "PAQ:ch_bundesrat": {
     "fallando_desde": "2026-12-24",
@@ -84,19 +84,14 @@
     "fallando_desde_ts": 1798487961,
     "ultimo_error": "No encontre 'The following individuals' en la pagina: cambio su formato?"
   },
-  "PAQ:us_bis_solicitantes_boicot": {
-    "fallando_desde": "2026-12-29",
-    "fallando_desde_ts": 1798564218,
-    "ultimo_error": "HTTP 502 en https://www.bis.gov/OAC"
+  "PAQ:hn_legislature": {
+    "fallando_desde": "2026-12-30",
+    "fallando_desde_ts": 1798650104,
+    "ultimo_error": "No llego JSON sino la pagina 'Congreso Nacional de Honduras' (empieza con '<!doctype html> <html lang=\"es-HN\"> <head> <meta chars') desde https://congresonacional.hn/api/matizzo/diputados"
   },
-  "PAQ:us_bis_violaciones_exportacion": {
-    "fallando_desde": "2026-12-29",
-    "fallando_desde_ts": 1798564218,
-    "ultimo_error": "HTTP 502 en https://www.bis.gov/enforcement/export-violations"
-  },
-  "PAQ:us_bis_antiboicot": {
-    "fallando_desde": "2026-12-29",
-    "fallando_desde_ts": 1798564218,
-    "ultimo_error": "HTTP 502 en https://www.bis.gov/about-bis/bis-leadership-and-offices/OAC/alleged-antiboycott-violations"
+  "PAQ:bg_parliament": {
+    "fallando_desde": "2026-12-30",
+    "fallando_desde_ts": 1798650104,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
   }
 }
