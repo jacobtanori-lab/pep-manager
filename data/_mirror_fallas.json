@@ -37,17 +37,17 @@
   "PAQ:es_congreso": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
   },
   "PAQ:es_congreso_bajas": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
   },
   "PAQ:es_senado": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 28 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
+    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
   },
   "PAQ:ch_bundesrat": {
     "fallando_desde": "2026-12-24",
@@ -89,9 +89,24 @@
     "fallando_desde_ts": 1798650104,
     "ultimo_error": "No llego JSON sino la pagina 'Congreso Nacional de Honduras' (empieza con '<!doctype html> <html lang=\"es-HN\"> <head> <meta chars') desde https://congresonacional.hn/api/matizzo/diputados"
   },
-  "PAQ:bg_parliament": {
-    "fallando_desde": "2026-12-30",
-    "fallando_desde_ts": 1798650104,
+  "PAQ:ma_representatives": {
+    "fallando_desde": "2026-12-31",
+    "fallando_desde_ts": 1798737028,
+    "ultimo_error": "fetch failed (ECONNRESET)"
+  },
+  "PAQ:lu_chamber": {
+    "fallando_desde": "2026-12-31",
+    "fallando_desde_ts": 1798737028,
     "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:lu_bourgmestres": {
+    "fallando_desde": "2026-12-31",
+    "fallando_desde_ts": 1798737028,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:pl_finanse_sanctions": {
+    "fallando_desde": "2026-12-31",
+    "fallando_desde_ts": 1798737028,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
   }
 }
