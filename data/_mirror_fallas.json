@@ -37,17 +37,17 @@
   "PAQ:es_congreso": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 30 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_activos.csv desde un navegador"
   },
   "PAQ:es_congreso_bajas": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
+    "ultimo_error": "espejo MANUAL con 30 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_congreso_bajas.csv desde un navegador"
   },
   "PAQ:es_senado": {
     "fallando_desde": "2026-12-24",
     "fallando_desde_ts": 1798129242,
-    "ultimo_error": "espejo MANUAL con 29 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
+    "ultimo_error": "espejo MANUAL con 30 dias (capturado 2026-12-02): hay que volver a bajar data/manual/es_senado_composicion.xml desde un navegador"
   },
   "PAQ:ch_bundesrat": {
     "fallando_desde": "2026-12-24",
@@ -67,7 +67,7 @@
   "PAQ:ga_national_assembly": {
     "fallando_desde": "2026-12-25",
     "fallando_desde_ts": 1798216194,
-    "ultimo_error": "fetch failed (ERR_TLS_CERT_ALTNAME_INVALID)"
+    "ultimo_error": "fetch failed (ECONNRESET)"
   },
   "PAQ:id_dpd": {
     "fallando_desde": "2026-12-26",
@@ -79,11 +79,6 @@
     "fallando_desde_ts": 1798487961,
     "ultimo_error": "HTTP 503 en https://data.europarl.europa.eu/api/v2/meps/show-current?format=application%2Fld%2Bjson&offset=0&limit=1000"
   },
-  "PAQ:sg_terroristas_tsfa": {
-    "fallando_desde": "2026-12-28",
-    "fallando_desde_ts": 1798487961,
-    "ultimo_error": "No encontre 'The following individuals' en la pagina: cambio su formato?"
-  },
   "PAQ:hn_legislature": {
     "fallando_desde": "2026-12-30",
     "fallando_desde_ts": 1798650104,
@@ -92,7 +87,7 @@
   "PAQ:ma_representatives": {
     "fallando_desde": "2026-12-31",
     "fallando_desde_ts": 1798737028,
-    "ultimo_error": "fetch failed (ECONNRESET)"
+    "ultimo_error": "HTTP 503 en https://data.gov.ma/data/fr/dataset/cc2ed3f0-218b-4cd7-99ce-7f0d99cd5aff/resource/31a247d0-5c34-48e3-8c47-8df8dd30bf0c/download/opendata-liste-dep-v2.xlsx"
   },
   "PAQ:lu_chamber": {
     "fallando_desde": "2026-12-31",
@@ -108,5 +103,40 @@
     "fallando_desde": "2026-12-31",
     "fallando_desde_ts": 1798737028,
     "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:hk_legco": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:cd_national_assembly": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (ETIMEDOUT)"
+  },
+  "PAQ:pl_sejm": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:ga_senate": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (ECONNRESET)"
+  },
+  "PAQ:ng_nigsac_sanctions": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:tn_cnlct_nacional": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+  },
+  "PAQ:br_bcb_disqualified_persons": {
+    "fallando_desde": "2027-01-01",
+    "fallando_desde_ts": 1798823972,
+    "ultimo_error": "HTTP 403 en https://olinda.bcb.gov.br/olinda/servico/Gepad_QuadrosGeraisInternet/versao/v1/odata/QuadroGeralInabilitados"
   }
 }
